@@ -1,19 +1,359 @@
-# Descrizione dati {#ch3}
+# Dati e analisi statistica descrittiva {#dati}
 
-All chapters start with a first-level heading followed by your chapter title, like the line above. There should be only one first-level heading (`#`) per .Rmd file.
-
-## Sezione dati
-
-All chapter sections start wi
-th a second-level (`##`) or higher heading followed by your section title, like the sections above and below here. You can have as many as you want within a chapter.
-
-```{r}
-data <- read.csv("dataset.csv", header=TRUE)
-plot(data$TS1)
+```{r cap3-setup, include=FALSE}
+file3 <- if (file.exists("dataset_pulito.csv")) "dataset_pulito.csv" else "dataset.csv"
+d3 <- read.csv(file3, na.strings=c("NA", ""))
+v3 <- c("card_payments_per_capita", "atm_withdrawals_per_capita", "real_deposits_eur_per_capita", "inflation_pct", "deposit_rate_pct", "gdp_growth_pct")
+n3 <- c("Carte", "ATM", "Depositi", "Inflazione", "Tasso", "PIL")
+d3 <- d3[order(d3$country,d3$year), ]
+stopifnot(nrow(d3)==288, all(v3 %in% names(d3)), !anyDuplicated(d3[c("country","year")]), all(table(d3$country,d3$year)==1), sum(is.na(d3[v3]))==22, all(d3$atm_withdrawals_per_capita>0))
+c3 <- d3[complete.cases(d3[v3]), ]
+stopifnot(nrow(c3)==276, identical(range(c3$year),c(2003L,2025L)))
+X3 <- setNames(c3[v3],n3)
+tab3 <- function(x, caption, digits=2) knitr::kable(x, caption=caption, digits=digits, booktabs=TRUE)
 ```
 
+La definizione del quadro teorico e metodologico sviluppato nei capitoli precedenti trova il proprio completamento nella costruzione della base informativa e nell'esame delle sue proprietà statistiche. Prima di procedere alla stima di un sistema dinamico multivariato, è necessario verificare in quale misura gli indicatori disponibili rappresentino i fenomeni economici oggetto di studio, individuare le criticità derivanti dalla rilevazione statistica e descrivere le principali caratteristiche della loro distribuzione.
 
-### Sottosezione dati
+L'analisi si sviluppa lungo due dimensioni complementari: quella temporale, attraverso la quale vengono osservate le trasformazioni intervenute nel periodo 2002--2025, e quella trasversale, mediante la quale vengono confrontate le caratteristiche delle singole economie. A queste si aggiunge l'esame delle associazioni contemporanee tra gli indicatori, distinguendo le relazioni complessive da quelle interne ai Paesi.
 
-Chapters and sections are numbered by default. To un-number a heading, add a `{.unnumbered}` or the shorter `{-}` at the end of the heading, like in this section.
+La finalità è descrittiva e propedeutica. Le evidenze ottenute non costituiscono una verifica delle ipotesi H1 e H2, né consentono di identificare effetti causali o di quantificare le conseguenze dell'introduzione dell'euro digitale. Esse contribuiscono invece a delimitare l'interpretazione economica delle variabili e a orientare le verifiche econometriche del capitolo successivo.
+
+## Costruzione del dataset e selezione del campione
+
+Il criterio di selezione del campione è di natura istituzionale. Sono considerate le economie appartenenti all'Area Euro al momento dell'introduzione delle banconote e delle monete in euro, il 1° gennaio 2002: Austria, Belgio, Finlandia, Francia, Germania, Grecia, Irlanda, Italia, Lussemburgo, Paesi Bassi, Portogallo e Spagna. La Grecia, entrata nell'unione monetaria nel 2001, soddisfa pertanto il criterio adottato. La selezione non è effettuata sulla base dei risultati statistici delle singole economie.
+
+La condivisione della valuta per l'intero periodo osservato offre un quadro istituzionale comune, senza eliminare le differenze nei sistemi bancari, nelle infrastrutture di pagamento e nelle condizioni macroeconomiche nazionali. Il campione non coincide con l'attuale composizione dell'Area Euro e non rappresenta un campione casuale delle economie europee. Le conclusioni devono essere riferite alle unità considerate.
+
+L'unità statistica è la coppia Paese-anno. Indicando con $i$ il Paese e con $t$ l'anno, la struttura potenziale comprende $N = 12$ unità e $T = 24$ periodi, per un totale di $NT = 288$ osservazioni. La frequenza annuale permette di raccordare fonti con periodicità originarie differenti e di osservare trasformazioni di lungo periodo; comporta tuttavia la perdita delle dinamiche infrannuali e limita l'ordine autoregressivo ragionevolmente utilizzabile.
+
+Le fonti principali sono il portale statistico della Banca centrale europea (BCE) e la banca dati Eurostat. Le statistiche sui pagamenti provengono dalle famiglie PAY e PTT e dalle tavole storiche sui sistemi di pagamento; le consistenze bancarie e i tassi di interesse provengono rispettivamente dalle statistiche BSI e MIR [@ecbpaydata; @ecbpttdata; @ecbbsidata; @ecbmirdata]. Eurostat fornisce la popolazione al primo gennaio, l'indice armonizzato dei prezzi al consumo (IPCA), il relativo tasso di variazione annuale e la crescita reale del PIL [@eurostatpop; @eurostathicp; @eurostatgdp].
+
+Il processo di integrazione è effettuato mediante la chiave Paese-anno, conservando separatamente un archivio dettagliato con valori originari, trasformazioni e annotazioni sulla provenienza, e un archivio analitico contenente gli identificativi e i sei indicatori. La separazione consente di riprodurre le elaborazioni senza perdere la tracciabilità delle integrazioni. Le fonti alternative e le osservazioni ricostruite sono discusse nella sezione successiva dedicata alla qualità dei dati.
+
+## Definizione e costruzione delle variabili
+
+La scelta degli indicatori discende dalla distinzione teorica tra strumenti di pagamento, detenzione di attività liquide e condizioni macroeconomiche. Le prime tre variabili rappresentano il nucleo del sistema dinamico; le altre tre descrivono il contesto economico. La classificazione metodologica non implica che i controlli siano necessariamente esogeni in senso strutturale.
+
+Siano $C_{it}$ e $A_{it}$ il numero annuo di pagamenti con carta e di prelievi ATM, originariamente espresso in milioni di operazioni, e $P_{it}$ la popolazione residente al primo gennaio. Gli indicatori sono costruiti come segue:
+
+\begin{equation}
+c_{it} = \frac{10^{6}C_{it}}{P_{it}}.
+(\#eq:cap3-eq1)
+\end{equation}
+
+\begin{equation}
+a_{it} = \frac{10^{6}A_{it}}{P_{it}}.
+(\#eq:cap3-eq2)
+\end{equation}
+
+La normalizzazione demografica consente di confrontare economie di dimensione diversa. Non trasforma però le statistiche aggregate in osservazioni individuali: il perimetro dei prestatori segnalanti, delle carte emesse e dei terminali acquisiti può non coincidere con quello della popolazione residente. La serie dei pagamenti con carta non comprende tutti i pagamenti digitali, mentre il numero dei prelievi non rappresenta né il valore monetario prelevato né il numero di acquisti effettuati in contante. La distinzione è importante anche alla luce degli studi sulle scelte degli strumenti di pagamento [@baumol1952; @tobin1956; @alvarez2009].
+
+La variabile relativa alla liquidità bancaria è costruita a partire dalle consistenze nominali di dicembre dei depositi overnight delle famiglie segnalate dalle istituzioni finanziarie monetarie, escluse le banche centrali. Il settore delle famiglie dell'Area Euro nelle statistiche BSI non deve essere identificato automaticamente con le sole famiglie residenti nel Paese segnalante. Tale limite è particolarmente rilevante per i centri finanziari internazionali.
+
+Indicando con $D_{it}$ la consistenza nominale in milioni di euro e con $H_{it}$ l'IPCA medio annuo ufficiale, si ottiene dapprima l'indice con base nazionale 2002 pari a 100:
+
+\begin{equation}
+H_{it}^{*} = 100\frac{H_{it}}{H_{i,2002}}.
+(\#eq:cap3-eq3)
+\end{equation}
+
+La consistenza reale pro capite è quindi definita come:
+
+\begin{equation}
+d_{it} = \frac{10^{6}D_{it}}{P_{it}}\frac{100}{H_{it}^{*}}.
+(\#eq:cap3-eq4)
+\end{equation}
+
+La deflazione permette di esprimere le consistenze in euro a prezzi del 2002, secondo l'evoluzione nazionale dei prezzi. Non costituisce una conversione a parità di potere d'acquisto tra Paesi. L'impiego dell'indice medio annuo per uno stock di fine anno è una convenzione temporale che può produrre differenze rispetto alla deflazione con l'indice di dicembre, soprattutto negli anni di rapida variazione dei prezzi.
+
+I depositi overnight rappresentano una consistenza patrimoniale osservata, risultante dall'interazione tra decisioni delle famiglie, condizioni bancarie e contesto macroeconomico. Non costituiscono una misura diretta della funzione strutturale di domanda di moneta, né dell'intera ricchezza finanziaria delle famiglie. Inoltre, il confronto tra flussi annui di operazioni e stock di fine anno non consente di ricostruire contabilmente trasferimenti tra contante e depositi.
+
+### Variabili macroeconomiche di controllo
+
+L'inflazione è misurata mediante il tasso di variazione medio annuo dell'IPCA complessivo. La sua inclusione permette di considerare l'evoluzione del livello dei prezzi, ricordando che il medesimo indice interviene nella costruzione dei depositi reali. La relazione tra le due variabili presenta pertanto anche una componente contabile.
+
+Il tasso sui depositi overnight è espresso in percentuale annua ed è ottenuto come media aritmetica delle rilevazioni mensili disponibili nell'anno. Se $M_{it}$ indica l'insieme dei mesi osservati, la misura è $r_{it} = \sum_{m \in M_{it}}^{}r_{itm}/\left| M_{it} \right|$. La disponibilità di un numero incompleto di mesi riduce la rappresentatività della media; le interpolazioni effettuate sono esplicitate nella sezione 3.3. Il tasso non coincide con il tasso ufficiale della BCE né con il differenziale di rendimento rispetto alle attività alternative.
+
+La crescita reale del PIL è il tasso annuo di variazione del prodotto interno lordo in volume, espresso in percentuale. Essa descrive la dinamica dell'attività economica, senza misurare direttamente il reddito disponibile delle famiglie. Non viene ulteriormente deflazionata, poiché è già espressa in termini reali.
+
+## Trattamento preliminare dei dati e criticità informative
+
+La completezza formale di un archivio non coincide con la qualità statistica delle osservazioni. Nel presente studio vengono distinti i dati mancanti, le osservazioni ricostruite, i valori provenienti da fonti alternative e le variazioni anomale potenzialmente riconducibili a cambiamenti del perimetro di rilevazione. Tale distinzione è necessaria affinché le successive analisi non attribuiscano automaticamente un significato economico a variazioni di origine statistica.
+
+### Completezza e controlli di integrità
+
+I controlli effettuati non rilevano duplicazioni della chiave Paese-anno. Ogni Paese dispone di 24 righe e ogni anno di 12 righe. Le celle mancanti sono 22 su 1.728 valori economici potenziali, pari all'1,27%. Tutte si concentrano nel 2002: mancano i depositi per i dodici Paesi e il tasso per dieci Paesi. Soltanto Belgio e Grecia dispongono del tasso in tale anno. Non sono presenti valori nulli o negativi nelle osservazioni disponibili delle tre variabili endogene.
+
+```{r cap3-mancanti, echo=FALSE}
+tab3(data.frame(Indicatore=n3, Disponibili=colSums(!is.na(d3[v3])), Mancanti=colSums(is.na(d3[v3]))), "Disponibilità delle osservazioni per indicatore.")
+```
+
+### Integrazioni, interpolazioni e fonti alternative
+
+La costruzione della base informativa ha richiesto una valutazione preliminare della disponibilità temporale delle osservazioni e del grado di omogeneità delle serie statistiche. Nonostante il periodo di riferimento della ricerca si estenda dal 2002 al 2025, la disponibilità dei dati non risulta uniforme per tutte le variabili considerate. In particolare, come si osserva nella tabella \@ref(tab:cap3-mancanti), le osservazioni mancanti si concentrano esclusivamente nel 2002 e riguardano la consistenza dei depositi overnight e, per la maggior parte dei Paesi, i relativi tassi di interesse.
+
+Tale circostanza è riconducibile anche alla progressiva armonizzazione delle statistiche monetarie e bancarie nell'Area Euro, con particolare riferimento all'introduzione, a partire dal 2003, delle rilevazioni armonizzate sui tassi di interesse bancari. Si è pertanto ritenuto opportuno mantenere il 2002 nella base informativa complessiva, limitandone l'utilizzo alle analisi descrittive delle variabili disponibili, e adottare il periodo 2003--2025 per le elaborazioni che richiedono la disponibilità simultanea di tutte le grandezze considerate.
+
+Questa scelta consente di disporre di un panel bilanciato costituito da 276 osservazioni, distribuite tra dodici Paesi e ventitré anni consecutivi. L'esclusione dell'anno iniziale dal campione completo comporta una perdita informativa relativamente contenuta e non determina interruzioni nella continuità temporale delle serie successive. Essa risponde, inoltre, all'esigenza di privilegiare la qualità e la comparabilità delle informazioni rispetto alla mera completezza numerica del dataset.
+
+Un ulteriore aspetto riguarda l'evoluzione delle metodologie di rilevazione adottate dalle istituzioni statistiche nel corso del periodo analizzato. L'ampiezza dell'orizzonte temporale considerato implica, infatti, la possibilità che le serie storiche risentano di modifiche nelle definizioni statistiche, nei criteri di classificazione, nella copertura delle rilevazioni e nelle modalità di trasmissione delle informazioni.
+
+Particolare attenzione deve essere riservata alle statistiche sui sistemi di pagamento, interessate da revisioni metodologiche soprattutto in corrispondenza del 2014 e del 2022. Tali revisioni hanno riguardato il quadro di segnalazione statistica, il perimetro delle operazioni rilevate e il livello di dettaglio delle informazioni raccolte. A queste si aggiungono eventuali modifiche introdotte a livello nazionale in anni differenti, che possono incidere sulla comparabilità intertemporale delle osservazioni.
+
+Ne consegue che alcune variazioni particolarmente accentuate delle serie potrebbero riflettere, almeno in parte, cambiamenti nelle modalità di rilevazione statistica, anziché esclusivamente mutamenti nei comportamenti economici degli operatori. La distinzione tra discontinuità statistiche e dinamiche economiche effettive assume particolare rilevanza in un'analisi orientata allo studio delle interdipendenze temporali.
+
+Alla luce di tali considerazioni, le evidenze empiriche saranno interpretate tenendo conto delle possibili disomogeneità informative, la cui rilevanza sarà ulteriormente valutata nell'ambito delle successive analisi di robustezza. Gli interventi di integrazione e ricostruzione delle serie sono documentati separatamente nell'archivio dettagliato della base dati, al fine di garantire la trasparenza e la riproducibilità delle elaborazioni.
+
+### Discontinuità e osservazioni estreme
+
+Per individuare variazioni meritevoli di approfondimento è stata calcolata, separatamente per ogni Paese, la variazione percentuale annua $g_{it} = 100\left( x_{it}/x_{i,t - 1} - 1 \right)$, ove entrambi i valori siano disponibili e il denominatore sia positivo. L'ordinamento per valore assoluto evidenzia salti che non necessariamente emergono dai controlli distributivi.
+
+```{r cap3-salti, echo=FALSE}
+g3 <- function(x) c(NA,100*diff(x)/head(x,-1))
+salti3 <- do.call(rbind,lapply(seq_len(3),function(j){ z <- ave(d3[[v3[j]]],d3$country,FUN=g3); k <- head(order(-abs(z),na.last=NA),5); data.frame(Indicatore=n3[j],Paese=d3$country[k],Anno=d3$year[k],Variazione=z[k]) }))
+tab3(salti3,"Cinque maggiori variazioni annuali assolute per variabile endogena (variazioni in percentuale).")
+```
+
+Per i pagamenti con carta spicca la Grecia, con incrementi del 65,15% nel 2015, del 110,43% nel 2016 e del 67,95% nel 2017. La crisi bancaria e le restrizioni ai movimenti di capitale del 2015 costituiscono un contesto plausibile per l'accelerazione dei pagamenti elettronici, insieme al basso livello di partenza. La successione temporale non identifica tuttavia l'effetto specifico di tali eventi.
+
+Per i prelievi ATM, il Lussemburgo passa da 10,77 operazioni pro capite nel 2011 a 27,25 nel 2012 (+153,09%), mantenendo successivamente livelli prossimi a 25. L'Austria passa da 18,12 nel 2013 a 33,30 nel 2014 (+83,77%). La persistenza dei nuovi livelli e la coincidenza del secondo salto con il raccordo delle statistiche storiche rendono plausibile una discontinuità di rilevazione. In Irlanda, la caduta del 42,70% nel 2014 è seguita da una crescita del 54,35% nel 2015. In Grecia, la contrazione del 49,84% nel 2022 è seguita da un recupero del 72,50% nel 2023. Queste sequenze richiedono cautela: una copertura infrannuale o un cambiamento di definizione sono ipotesi da verificare, non spiegazioni già accertate.
+
+Le riduzioni del 2020 in Irlanda e Belgio, rispettivamente del 41,18% e del 36,62%, sono invece compatibili con le restrizioni alla mobilità e ai consumi durante la pandemia. Per il Lussemburgo la riduzione del 31,17% nello stesso anno deriva da una stima e non può essere trattata come conferma indipendente del fenomeno.
+
+Nei depositi reali emerge il caso spagnolo: da 1.911,61 euro pro capite nel 2004 a 5.641,53 nel 2005 (+195,12%). Una riclassificazione dei conti di risparmio è una possibile spiegazione statistica da confermare attraverso i metadati BSI; non si interpreta l'intero salto come accumulazione effettiva. Anche l'incremento lussemburghese del 66,41% nel 2009 richiede attenzione al perimetro statistico. Gli aumenti osservati in più economie durante le crisi finanziaria e pandemica sono compatibili con una maggiore preferenza per la liquidità, senza escludere altri fattori.
+
+La crescita del PIL irlandese del 24,6% nel 2015 costituisce un valore estremo plausibile nel contesto delle attività delle multinazionali e delle riorganizzazioni patrimoniali; non equivale a una crescita analoga del reddito delle famiglie. I tassi leggermente negativi in Belgio e Germania nel 2021 e nei Paesi Bassi nel 2022 sono compatibili con il contesto monetario del periodo e non sono sostituiti con zeri.
+
+Non si applicano procedure automatiche di winsorizzazione o eliminazione degli outlier. Il campione principale conserva le osservazioni, ma la successiva analisi econometrica dovrà verificare la sensibilità alle integrazioni, ai raccordi e alle unità influenti. L'esclusione del Lussemburgo costituisce un primo confronto descrittivo, non una soluzione generale ai problemi di comparabilità.
+
+## Analisi statistica descrittiva
+
+L'esame della distribuzione degli indicatori precede lo studio delle loro traiettorie temporali. Le statistiche univariate sono calcolate utilizzando tutte le osservazioni disponibili per ciascuna variabile; la scomposizione della variabilità e le rappresentazioni distributive si riferiscono invece al campione comune 2003--2025. Questa distinzione evita di confondere differenze di copertura con differenze economiche.
+
+### Misure di posizione e dispersione
+
+Per ciascun indicatore vengono calcolati numerosità, media, mediana, deviazione standard campionaria, varianza, minimo, massimo, primo e terzo quartile e intervallo interquartile. Quest'ultimo, definito come $IQR = Q_{3} - Q_{1}$, descrive l'ampiezza della metà centrale della distribuzione ed è meno sensibile ai valori estremi rispetto alla deviazione standard. Non vengono calcolati gli indici numerici di asimmetria e curtosi; la forma distributiva è esaminata graficamente.
+
+```{r cap3-stat, echo=FALSE}
+f3 <- function(x){x <- x[!is.na(x)]; c(N=length(x),Media=mean(x),Mediana=median(x),DS=sd(x),Varianza=var(x),Min=min(x),Q1=unname(quantile(x,.25)),Q3=unname(quantile(x,.75)),Max=max(x),IQR=IQR(x))}
+s3 <- t(sapply(setNames(d3[v3],n3),f3))
+tab3(s3[,1:5],"Statistiche descrittive: numerosità, posizione e dispersione.",3)
+```
+
+```{r cap3-quartili, echo=FALSE}
+tab3(s3[,6:10],"Statistiche descrittive: estremi e quartili.",3)
+```
+
+I pagamenti con carta presentano una media di 141,52 operazioni annue pro capite e una mediana di 103,89. La deviazione standard, pari a 124,42, e l'intervallo interquartile di 141,53 operazioni indicano una dispersione elevata. Il massimo, pari a 795,90, è registrato in Lussemburgo nel 2025; il minimo, pari a 4,35, in Grecia nel 2002. La distanza tra media e mediana è coerente con una distribuzione caratterizzata da una coda superiore pronunciata, alla quale contribuiscono sia la crescita temporale sia le differenze nazionali.
+
+I prelievi ATM presentano una media di 22,41 e una mediana di 21,22 operazioni, con deviazione standard di 9,86. La metà centrale delle osservazioni è compresa tra 14,75 e 28,88 prelievi. La dispersione relativa è più contenuta rispetto a quella dei pagamenti con carta. Il minimo positivo di 6,30 conferma l'assenza degli zeri precedentemente individuati nella serie olandese, ma non costituisce una verifica della comparabilità delle fonti.
+
+I depositi reali presentano una media di 10.649,93 euro pro capite, a fronte di una mediana di 6.494,22 euro. La deviazione standard raggiunge 12.726,56 euro e il massimo 69.880,73 euro. La metà centrale delle osservazioni è compresa tra 4.274,28 e 10.871,37 euro. I cinque valori più elevati appartengono al Lussemburgo, circostanza che suggerisce di approfondire separatamente la dimensione trasversale della dispersione.
+
+L'inflazione presenta una media del 2,167%, con valori compresi tra -1,7% e 11,6%. Il tasso sui depositi presenta una media dello 0,404%, superiore alla mediana dello 0,228%, e comprende alcuni valori lievemente negativi. La crescita reale del PIL presenta una media dell'1,584% e una deviazione standard di 3,561 punti percentuali; gli estremi, -10,9% e 24,6%, riflettono la presenza di recessioni e di episodi di crescita eccezionale. Le statistiche sono medie di osservazioni Paese-anno e non aggregati ponderati dell'unione monetaria.
+
+### Scomposizione della variabilità panel
+
+La struttura longitudinale permette di distinguere la dispersione tra le economie da quella interna alle economie nel tempo [@baltagi2021; @hsiao2014]. Indicando con $\bar{x}$ la media complessiva e con ${\bar{x}}_{i}$ la media temporale del Paese $i$, nel campione bilanciato con $T_{c} = 23$ si definiscono:
+
+\begin{equation}
+V_{O} = \frac{1}{NT_{c}}\sum_{i}^{}{\sum_{t}^{}\left( x_{it} - \bar{x} \right)^{2}},\quad V_{B} = \frac{1}{N}\sum_{i}^{}\left( {\bar{x}}_{i} - \bar{x} \right)^{2},\quad V_{W} = \frac{1}{NT_{c}}\sum_{i}^{}{\sum_{t}^{}\left( x_{it} - {\bar{x}}_{i} \right)^{2}}.
+(\#eq:cap3-eq5)
+\end{equation}
+
+Poiché gli scostamenti dalla media nazionale sommano a zero per ciascun Paese, il termine incrociato si annulla e vale $V_{O} = V_{B} + V_{W}$. Le quote percentuali sono $100V_{B}/V_{O}$ e $100V_{W}/V_{O}$. Si utilizzano denominatori descrittivi, non le correzioni campionarie di Bessel, per garantire l'identità additiva. Le deviazioni standard overall non coincidono quindi necessariamente con quelle della sezione precedente, anche per la diversa copertura temporale.
+
+```{r cap3-panel, echo=FALSE}
+sc3 <- function(x,p){m <- ave(x,p,FUN=mean); o <- mean((x-mean(x))^2); b <- mean((m-mean(x))^2); w <- mean((x-m)^2); c(Overall=sqrt(o),Between=sqrt(b),Within=sqrt(w),B_pct=100*b/o,W_pct=100*w/o)}
+p3 <- t(sapply(X3,function(x) sc3(x,c3$country)))
+tab3(p3,"Scomposizione della variabilità: deviazioni standard e quote di varianza (%).",3)
+```
+
+Per i pagamenti con carta la componente within rappresenta il 66,72% della varianza complessiva, contro il 33,28% della componente between. La prevalenza della dimensione temporale è coerente con la trasformazione dei sistemi di pagamento intervenuta durante il periodo osservato. Per i prelievi ATM le quote risultano più equilibrate, rispettivamente 55,88% e 44,12%; le differenze nazionali conservano quindi un peso rilevante.
+
+La configurazione dei depositi è profondamente diversa: il 90,10% della varianza complessiva è associato alle differenze tra medie nazionali. La componente within rappresenta soltanto il 9,90%, ma la sua deviazione standard è pari a circa 3.997 euro pro capite. La ridotta quota relativa non implica pertanto assenza di dinamica temporale. L'inflazione, il tasso sui depositi e la crescita del PIL presentano invece quote within rispettivamente del 98,22%, 80,02% e 89,02%. Questi risultati sono compatibili con la presenza di shock macroeconomici comuni, ma la scomposizione non distingue tali shock dalle variazioni specifiche delle singole economie.
+
+### Sensibilità descrittiva alla presenza del Lussemburgo
+
+Per valutare l'influenza del Lussemburgo si ripete la scomposizione delle tre variabili endogene sulle 253 osservazioni relative agli altri undici Paesi, mantenendo invariato il periodo. La scelta di approfondire il caso del Lussemburgo è motivata dalle peculiari caratteristiche economiche e finanziarie del Paese, contraddistinto da una ridotta dimensione demografica e da un sistema bancario e finanziario particolarmente sviluppato. Dalle precedenti elaborazioni emerge, infatti, che il Lussemburgo presenta livelli di depositi overnight reali pro capite sensibilmente superiori a quelli delle altre economie considerate. Tale circostanza potrebbe incidere in misura rilevante sulla dispersione complessiva delle osservazioni e, in particolare, sulla componente between della variabilità.
+
+L'esclusione assume una finalità esclusivamente diagnostica e non implica che le osservazioni relative al Lussemburgo siano considerate statisticamente errate o economicamente non rappresentative. Il Paese rimane pertanto incluso nel campione principale della ricerca.
+
+```{r cap3-lu, echo=FALSE}
+l3 <- c3[c3$country!="LU", ]
+pl3 <- t(sapply(setNames(l3[v3[1:3]],n3[1:3]),function(x) sc3(x,l3$country)))
+tab3(cbind(B_con=p3[1:3,"B_pct"],B_senza=pl3[,"B_pct"],W_con=p3[1:3,"W_pct"],W_senza=pl3[,"W_pct"]),"Quote di varianza con e senza Lussemburgo (%).",3)
+```
+
+Per carte e ATM le quote between cambiano rispettivamente di +2,44 e -1,08 punti percentuali. La struttura della variabilità rimane sostanzialmente invariata. Per i depositi, invece, la quota between diminuisce dal 90,10% al 52,51%, mentre la deviazione standard overall scende da 12.703 a 3.977 euro, con una riduzione del 68,69%. La componente within aumenta in termini relativi, dal 9,90% al 47,49%, ma la sua deviazione standard diminuisce da 3.997 a 2.741 euro. L'aumento della quota non deve dunque essere confuso con un incremento della dispersione temporale assoluta.
+
+Il risultato documenta la sensibilità delle statistiche dei depositi alla composizione geografica del campione. Non dimostra che le osservazioni lussemburghesi siano errate; motiva tuttavia il confronto econometrico con e senza tale economia, già previsto nel capitolo metodologico.
+
+### Rappresentazione grafica delle distribuzioni
+
+L'analisi delle misure sintetiche di posizione e di dispersione viene approfondita mediante l'utilizzo degli istogrammi e dei boxplot, che consentono di esaminare la concentrazione delle osservazioni, l'asimmetria delle distribuzioni e la presenza di valori anomali.
+
+Dall'analisi grafica emerge una differente configurazione distributiva delle tre variabili endogene. I pagamenti con carta pro capite presentano un'evidente asimmetria positiva, caratterizzata da una concentrazione delle osservazioni in corrispondenza dei valori medio-bassi e dalla presenza di valori particolarmente elevati. Tale configurazione può riflettere sia la progressiva diffusione degli strumenti di pagamento elettronici nel corso del periodo osservato sia le differenti intensità di utilizzo delle carte nei Paesi analizzati.
+
+La distribuzione dei prelievi ATM risulta invece relativamente più equilibrata, coerentemente con la minore dispersione relativa precedentemente riscontrata attraverso il coefficiente di variazione. L'assenza di outlier nei boxplot non implica, tuttavia, l'assenza di discontinuità temporali all'interno delle singole serie storiche nazionali.
+
+I depositi overnight reali pro capite presentano l'asimmetria positiva visivamente più accentuata, con una concentrazione delle osservazioni nelle classi inferiori e una coda destra particolarmente estesa. La presenza di numerosi outlier superiori risulta coerente con la prevalenza della componente between della variabilità e con le peculiarità economiche e finanziarie del Lussemburgo. Tali osservazioni non costituiscono necessariamente errori statistici, ma possono riflettere effettive differenze strutturali tra le economie considerate.
+
+Nel complesso, le evidenze grafiche confermano l'importanza di considerare congiuntamente l'eterogeneità territoriale e l'evoluzione temporale dei fenomeni. L'asimmetria osservata nelle distribuzioni dei pagamenti con carta e dei depositi overnight suggerisce inoltre l'opportunità di valutare l'impiego di trasformazioni logaritmiche, la cui adozione nella successiva modellizzazione econometrica sarà subordinata all'analisi delle proprietà stocastiche delle serie storiche e all'interpretabilità economica dei coefficienti.
+
+```{r cap3-istogrammi, echo=FALSE, fig.width=8, fig.height=3.5, out.width='100%', fig.cap='Distribuzioni delle tre variabili endogene, 2003–2025. Fonte: elaborazione propria.'}
+op3 <- par(mfrow=c(1,3),mar=c(4,4,3,1),cex=.85)
+for(j in 1:3) hist(X3[[j]],main=n3[j],xlab=if(j==3) "Euro pro capite" else "Operazioni pro capite",ylab="Frequenza",col="lightblue",border="white",breaks=15)
+par(op3)
+```
+
+```{r cap3-boxplot, echo=FALSE, fig.width=8, fig.height=3.5, out.width='100%', fig.cap='Boxplot delle tre variabili endogene, 2003–2025. Fonte: elaborazione propria.'}
+op3 <- par(mfrow=c(1,3),mar=c(3,4,3,1),cex=.85)
+for(j in 1:3) boxplot(X3[[j]],main=n3[j],ylab=if(j==3) "Euro pro capite" else "Operazioni pro capite",col="lightblue")
+par(op3)
+```
+
+## Analisi dell'evoluzione temporale delle variabili
+
+L'analisi temporale utilizza le medie aritmetiche annuali dei Paesi, attribuendo a ciascuna economia lo stesso peso. Indicando con $N_{t}$ il numero di osservazioni disponibili, si calcola ${\bar{x}}_{t} = N_{t}^{- 1}\sum_{i}^{}x_{it}$. L'indicatore descrive il Paese medio del campione, non il residente medio dell'Area Euro. In particolare, la presenza del Lussemburgo incide sulle medie dei depositi in misura maggiore rispetto a quanto avverrebbe in un aggregato ponderato per popolazione.
+
+### Dinamiche dei sistemi di pagamento e dei depositi
+
+```{r cap3-annuali, include=FALSE}
+a3 <- aggregate(d3[v3],list(Anno=d3$year),function(x) if(all(is.na(x))) NA_real_ else mean(x,na.rm=TRUE))
+names(a3)[-1] <- n3
+plot3 <- function(j, titolo, unita, zero=FALSE, start=2002){z <- a3[a3$Anno>=start,]; plot(z$Anno,z[[j+1]],type="o",pch=16,cex=.55,col="steelblue",lwd=1.6,main=titolo,xlab="Anno",ylab=unita); grid(); if(zero) abline(h=0,lty=2)}
+```
+
+```{r cap3-trend-endogene, echo=FALSE, fig.width=8, fig.height=7, out.width='100%', fig.cap='Evoluzione delle medie annuali non ponderate delle variabili endogene. Fonte: elaborazione propria.'}
+op3 <- par(mfrow=c(3,1),mar=c(4,5,3,1),cex=.85)
+plot3(1,"Pagamenti con carta","Operazioni pro capite")
+plot3(2,"Prelievi ATM","Operazioni pro capite")
+plot3(3,"Depositi reali","Euro pro capite")
+par(op3)
+```
+
+I pagamenti con carta passano da 44,49 operazioni pro capite nel 2002 a 354,29 nel 2025, con un incremento complessivo del 696,3%. La crescita è graduale nella prima parte del periodo e accelera a partire dalla metà degli anni Dieci. Nel 2020 il valore rimane sostanzialmente stabile rispetto al 2019, mentre dal 2021 si osserva una nuova accelerazione. Il processo di digitalizzazione precede dunque la pandemia; le modifiche delle modalità di acquisto e delle preferenze di pagamento durante tale fase possono aver contribuito alla sua intensificazione. Le indagini sulle abitudini di pagamento costituiscono un riferimento complementare, pur utilizzando unità statistiche differenti [@bce2024].
+
+I prelievi ATM seguono una traiettoria differente. Dopo una fase di moderata crescita e relativa stabilità, con valori prossimi a 25 operazioni annue pro capite fino al 2016, emerge una tendenza decrescente. Nel 2019 la media è pari a 22,39, nel 2020 a 16,48 e nel 2025 a 13,90. La contrazione del 2020 è pari al 26,39%; sull'intero periodo la riduzione è del 39,6%. La mancata ripresa dei livelli precedenti alla pandemia è compatibile con un cambiamento persistente nelle modalità di approvvigionamento del contante. La presenza di raccordi statistici e stime impedisce però di attribuire integralmente la contrazione a cambiamenti comportamentali.
+
+Le consistenze reali dei depositi presentano una dinamica non monotona. Tra il 2003 e il 2008 la media oscilla intorno a 7.000--7.600 euro pro capite, con una riduzione nel 2008. Nel 2009 si registra un aumento da 6.906 a 9.414 euro, pari al 36,31%. La crisi finanziaria costituisce un contesto plausibile per una maggiore preferenza per la liquidità; la dimensione del salto deve essere valutata anche alla luce delle anomalie nazionali, in particolare quella lussemburghese.
+
+Dal 2011 al 2019 le consistenze aumentano progressivamente, raggiungendo 13.718 euro. Durante la pandemia l'accumulazione accelera: nel 2021 si raggiunge il massimo di 16.406 euro, superiore del 19,60% al 2019. Le limitazioni alle possibilità di consumo e l'incertezza economica costituiscono possibili fattori esplicativi, senza che le statistiche disponibili permettano di separarne i contributi.
+
+A partire dal 2022 la traiettoria si inverte. Nel 2024 la media è pari a 12.070 euro, inferiore del 26,43% al massimo del 2021, mentre nel 2025 risale moderatamente a 12.329 euro. La crescita dei prezzi e la variazione della convenienza relativa delle attività finanziarie possono aver contribuito a tale dinamica. Una diminuzione dello stock reale non implica necessariamente una diminuzione dello stock nominale, né permette di individuare la destinazione delle eventuali risorse trasferite.
+
+### Contesto macroeconomico
+
+```{r cap3-trend-macro, echo=FALSE, fig.width=8, fig.height=7, out.width='100%', fig.cap='Evoluzione delle medie annuali non ponderate delle variabili macroeconomiche. Fonte: elaborazione propria.'}
+op3 <- par(mfrow=c(3,1),mar=c(4,5,3,1),cex=.85)
+plot3(4,"Inflazione","Percentuale",TRUE)
+plot3(5,"Tasso sui depositi overnight","Percentuale",TRUE,2003)
+plot3(6,"Crescita reale del PIL","Percentuale",TRUE)
+par(op3)
+```
+
+L'inflazione media presenta una fase di relativa stabilità prima della crisi finanziaria, seguita da una caduta allo 0,217% nel 2009. Tra il 2013 e il 2016 si osservano livelli contenuti, con un minimo locale dello 0,108% nel 2015. Nel 2022 la media raggiunge l'8,583%, in un contesto caratterizzato da pressioni sui prezzi energetici e sulle catene di approvvigionamento; scende poi al 4,750% nel 2023 e al 2,383% nel 2025. La coincidenza tra l'aumento dell'inflazione e la contrazione dei depositi reali deve essere interpretata considerando la costruzione stessa del deflatore.
+
+Il tasso medio sui depositi overnight raggiunge l'1,243% nel 2008, diminuisce progressivamente negli anni successivi e tocca lo 0,019% nel 2021. Nel 2023 e nel 2024 si osserva una ripresa, rispettivamente allo 0,262% e allo 0,391%, seguita da una riduzione allo 0,242% nel 2025. Il 2002 è escluso dal grafico poiché la media sarebbe riferita soltanto a Belgio e Grecia. Per gran parte del periodo, l'accumulazione dei depositi reali coincide con una remunerazione decrescente. La detenzione di liquidità non può quindi essere interpretata attraverso il solo rendimento nominale osservato: il costo opportunità dipende anche dalle alternative disponibili e dalle esigenze di liquidità.
+
+La crescita reale del PIL presenta una dinamica prevalentemente ciclica. La media è pari a -4,192% nel 2009, -1,508% nel 2012 e -4,950% nel 2020. La ripresa del 2021 raggiunge il 7,067%, mentre nel 2023 si osserva un rallentamento allo 0,417%. Il valore medio attribuisce lo stesso peso a economie di dimensioni molto diverse e risente, tra l'altro, delle particolari dinamiche del PIL irlandese. La sua inclusione nel sistema risponde all'esigenza di considerare il ciclo economico, non alla presunzione di un effetto contemporaneo necessariamente elevato.
+
+## Analisi comparativa tra i Paesi dell'Area Euro
+
+Le medie temporali nazionali permettono di descrivere la dimensione trasversale del fenomeno. Esse sono calcolate sul periodo comune 2003--2025 e rappresentano livelli medi storici, non graduatorie delle condizioni attuali. Il confronto è completato dalle variazioni tra il primo e l'ultimo anno disponibile per tutte le variabili.
+
+```{r cap3-paesi, include=FALSE}
+b3 <- aggregate(X3,list(Paese=c3$country),mean)
+```
+
+```{r cap3-barre, echo=FALSE, fig.width=8, fig.height=7, out.width='100%', fig.cap='Confronto delle medie nazionali delle variabili endogene. Fonte: elaborazione propria.'}
+op3 <- par(mfrow=c(3,1),mar=c(3,5,3,1),cex=.85)
+for(j in 1:3){z <- b3[order(-b3[[j+1]]),]; barplot(z[[j+1]],names.arg=z$Paese,main=n3[j],ylab=if(j==3) "Euro pro capite" else "Operazioni pro capite",col="steelblue",border=NA)}
+par(op3)
+```
+
+Per i pagamenti con carta, Lussemburgo e Finlandia presentano le medie più elevate, rispettivamente 264,51 e 260,72 operazioni pro capite, seguiti da Paesi Bassi e Irlanda. Italia, Grecia e Germania occupano le ultime posizioni. Le differenze possono riflettere la diffusione delle infrastrutture, le abitudini di pagamento e la velocità di adozione tecnologica, ma anche i perimetri di rilevazione e le attività transfrontaliere.
+
+Per i prelievi ATM la graduatoria cambia: il Portogallo presenta la media più elevata (37,89), seguito dall'Irlanda (29,95), mentre l'Italia registra il valore più basso (12,67). Il caso italiano, caratterizzato da livelli medi relativamente bassi sia per le carte sia per gli ATM, evidenzia perché il numero dei prelievi non possa essere assunto come misura diretta dell'utilizzo del contante. Anche la Finlandia, con livelli relativamente elevati di entrambe le variabili, mostra che il confronto trasversale non restituisce necessariamente una relazione inversa.
+
+Per i depositi reali il Lussemburgo presenta una media di 49.581,88 euro pro capite, circa quattro volte quella irlandese e oltre quindici volte quella olandese. Germania e Austria si collocano intorno a 10.000 euro; Italia e Spagna intorno a 8.000. Le differenze non devono essere attribuite esclusivamente alla ricchezza delle famiglie residenti, poiché il perimetro dei depositi segnalati può comprendere famiglie di altri Paesi dell'Area Euro. Il risultato è coerente con la sensibilità della componente between documentata in precedenza.
+
+## Analisi preliminare delle relazioni tra le variabili
+
+L'ultima fase dell'analisi statistica descrittiva è dedicata allo studio delle relazioni tra le variabili mediante il calcolo del coefficiente di correlazione lineare di Pearson, che consente di valutare l'intensità e la direzione delle associazioni tra le grandezze considerate. La natura longitudinale dei dati rende opportuno distinguere le correlazioni calcolate sull'intero campione da quelle relative alle medie nazionali e alle variazioni interne ai singoli Paesi. A queste si aggiunge una quarta elaborazione, ottenuta rimuovendo simultaneamente le componenti medie nazionali e annuali, al fine di valutare in quale misura le correlazioni osservate risentano dell'eterogeneità tra le economie e delle dinamiche temporali comuni. L'analisi assume una finalità esclusivamente descrittiva e preliminare, non consentendo di identificare relazioni causali o interdipendenze dinamiche tra le variabili.
+
+### Definizione delle misure di correlazione
+
+Il coefficiente di Pearson tra due vettori $x$ e $y$ è definito come
+
+\begin{equation}
+r_{xy} = \frac{\sum_{k}^{}\left( x_{k} - \bar{x} \right)\left( y_{k} - \bar{y} \right)}{\sqrt{\sum_{k}^{}\left( x_{k} - \bar{x} \right)^{2}\sum_{k}^{}\left( y_{k} - \bar{y} \right)^{2}}}.
+(\#eq:cap3-eq6)
+\end{equation}
+
+La correlazione pooled utilizza le 276 osservazioni del campione comune. La correlazione between applica la stessa formula alle dodici medie nazionali; la correlazione within utilizza gli scostamenti $x_{it} - {\bar{x}}_{i}$. Quest'ultima elimina le differenze medie tra Paesi ma conserva le variazioni comuni nel tempo. Infine, nel panel bilanciato la trasformazione two-way è definita da
+
+\begin{equation}
+{\widetilde{x}}_{it} = x_{it} - {\bar{x}}_{i} - {\bar{x}}_{t} + \bar{x}.
+(\#eq:cap3-eq7)
+\end{equation}
+
+La correlazione tra i residui così ottenuti coincide con quella tra le variabili residualizzate rispetto agli effetti additivi di Paese e anno. Non elimina trend specifici dei Paesi, dipendenza seriale, discontinuità o fattori comuni con carichi eterogenei. Le matrici sono pertanto descrittive: non si calcolano p-value basati sull'ipotesi di osservazioni indipendenti e non si interpretano i coefficienti come effetti causali.
+
+```{r cap3-correlazioni, include=FALSE}
+cp3 <- cor(X3)
+cb3 <- cor(b3[,-1])
+cw3 <- cor(as.data.frame(lapply(X3,function(x) x-ave(x,c3$country,FUN=mean))))
+ct3 <- cor(as.data.frame(lapply(X3,function(x) x-ave(x,c3$country,FUN=mean)-ave(x,c3$year,FUN=mean)+mean(x))))
+```
+
+```{r cap3-cor-pooled, echo=FALSE}
+tab3(cp3,"Matrice delle correlazioni pooled.",3)
+```
+
+```{r cap3-cor-between, echo=FALSE}
+tab3(cb3,"Matrice delle correlazioni between.",3)
+```
+
+```{r cap3-cor-within, echo=FALSE}
+tab3(cw3,"Matrice delle correlazioni within.",3)
+```
+
+```{r cap3-cor-tw, echo=FALSE}
+tab3(ct3,"Matrice delle correlazioni two-way.",3)
+```
+
+### Relazioni tra gli indicatori endogeni
+
+La relazione tra pagamenti con carta e prelievi ATM presenta una correlazione pooled di -0,294. La distinzione tra dimensione geografica e temporale rivela un cambiamento di segno: la correlazione between è +0,202, mentre quella within è -0,608. I Paesi con un maggiore numero medio di pagamenti con carta non presentano necessariamente un minore numero medio di prelievi; all'interno del panel, invece, gli scostamenti dalle rispettive medie nazionali risultano associati negativamente.
+
+Dopo la rimozione delle componenti annuali comuni, la correlazione si riduce a -0,366. L'associazione negativa non scompare, ma risulta meno intensa. Il risultato è compatibile con un processo di sostituzione tra modalità di pagamento, senza identificare direttamente tale meccanismo: le due serie misurano frequenze di operazioni diverse e non scelte alternative osservate per la medesima transazione.
+
+La relazione tra carte e depositi è positiva nelle quattro elaborazioni. La correlazione pooled è +0,381, quella between +0,454 e quella within +0,516. Dopo la trasformazione two-way il valore si riduce a +0,174. La riduzione indica che la rimozione delle componenti temporali comuni modifica sensibilmente l'associazione; la complementarità tra disponibilità di fondi e pagamenti elettronici rimane una possibile interpretazione, non un risultato identificato.
+
+Per ATM e depositi la correlazione pooled è -0,253, quella between -0,318 e quella within -0,223. La correlazione two-way diventa +0,110. Il cambiamento di segno e la ridotta intensità indicano che l'associazione contemporanea è sensibile al trattamento delle componenti comuni. Non si può dedurre un trasferimento sistematico di risorse tra contante e depositi a partire dal numero di prelievi.
+
+### Relazioni con le variabili macroeconomiche
+
+Il risultato più evidente riguarda la remunerazione dei depositi. La correlazione tra tasso e consistenze reali è +0,101 nel campione pooled, +0,712 tra le medie nazionali e -0,716 nella dimensione within. Dopo la rimozione degli effetti medi di Paese e anno rimane negativa, pari a -0,562. La divergenza tra le dimensioni mostra che l'associazione trasversale non può essere utilizzata per interpretare automaticamente quella temporale. Il valore between si basa su dodici medie ed è potenzialmente sensibile al Lussemburgo, caratterizzato da livelli elevati sia dei depositi sia del tasso medio.
+
+La correlazione tra carte e tasso, pari a -0,421 nella dimensione within, diventa +0,002 nella trasformazione two-way. Per ATM e tasso si passa da +0,106 a -0,225. Le associazioni con l'inflazione si attenuano dopo la rimozione delle componenti comuni: per carte, ATM e depositi si ottengono rispettivamente -0,011, -0,097 e +0,082. Le correlazioni two-way con la crescita reale del PIL sono anch'esse contenute, rispettivamente -0,040, -0,055 e +0,041.
+
+La debolezza delle associazioni contemporanee non costituisce un criterio sufficiente per escludere i controlli dal sistema dinamico. La loro rilevanza dipenderà dal contributo informativo condizionato alla storia delle altre variabili, dalla specificazione e dalle proprietà delle serie.
+
+## Sintesi delle evidenze descrittive
+
+L'analisi condotta ha consentito di delineare un quadro empirico nel quale la trasformazione dei sistemi di pagamento e la detenzione della liquidità bancaria presentano dinamiche distinte. La crescita delle operazioni con carta interessa tutte le economie del campione; la riduzione dei prelievi ATM, pur prevalente, non è uniforme. Le consistenze reali dei depositi crescono per gran parte del periodo e raggiungono il massimo medio nel 2021, per poi contrarsi durante la fase di elevata inflazione e mutamento delle condizioni monetarie.
+
+La dimensione geografica assume un ruolo particolarmente rilevante per i depositi. La predominanza della componente between è fortemente influenzata dal Lussemburgo, mentre le quote di variabilità delle altre due variabili endogene risultano relativamente stabili alla sua esclusione. Tale evidenza motiva il mantenimento degli effetti individuali nella specificazione di riferimento e la verifica della sensibilità delle stime alla composizione del campione, senza costituire una prova formale della correttezza di una particolare specificazione.
+
+L'analisi delle correlazioni evidenzia inoltre che le associazioni complessive possono nascondere configurazioni differenti. La relazione carte--ATM cambia segno tra le dimensioni between e within e rimane negativa dopo la rimozione degli effetti medi annuali. La relazione carte--depositi si attenua sensibilmente con la trasformazione two-way, mentre quella ATM--depositi cambia segno. L'associazione negativa tra remunerazione e consistenze reali rimane apprezzabile anche dopo tale trasformazione. Queste evidenze non determinano a priori il segno dei coefficienti ritardati del modello.
+
+Le criticità informative rappresentano parte integrante dei risultati del capitolo. Il campione comune è numericamente completo, ma comprende osservazioni interpolate, stimate e provenienti da fonti non perfettamente armonizzate. Le discontinuità nei prelievi ATM e nei depositi spagnoli richiedono particolare cautela. Prima di attribuire significato economico alle stime, sarà necessario verificare i metadati ancora incerti e valutare la sensibilità del sistema a tali osservazioni. La completezza non deve essere confusa con la validazione della misura.
+
+Il collegamento con l'euro digitale rimane di natura prospettica. La coesistenza della crescita dei pagamenti elettronici con l'accumulazione di depositi mostra che la digitalizzazione non implica necessariamente una riduzione della liquidità bancaria osservata. Tuttavia, una moneta digitale di banca centrale presenta caratteristiche istituzionali differenti da quelle delle carte collegate ai depositi bancari. Il panel non contiene osservazioni sull'utilizzo dell'euro digitale e non consente di stimarne gli effetti sulla raccolta bancaria. Le implicazioni saranno quindi discusse come interpretazioni condizionate alle evidenze empiriche e alla letteratura, non come previsioni quantitative di un intervento non osservato.
+
+Il capitolo successivo procederà alla verifica delle proprietà temporali delle serie, della dipendenza trasversale e della fattibilità della specificazione dinamica. Soltanto dopo tali verifiche sarà possibile valutare le ipotesi H1 e H2 attraverso procedure inferenziali coerenti con la dimensione del panel. Il contributo del presente capitolo consiste nell'aver definito il contenuto informativo delle variabili, documentato i limiti della base dati e individuato le principali regolarità descrittive che l'analisi econometrica dovrà approfondire.
 
