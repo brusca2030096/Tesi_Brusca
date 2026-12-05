@@ -262,7 +262,9 @@ La crescita reale del PIL presenta una dinamica prevalentemente ciclica. La medi
 
 ## Analisi comparativa tra i Paesi dell'Area Euro
 
-Le medie temporali nazionali permettono di descrivere la dimensione trasversale del fenomeno. Esse sono calcolate sul periodo comune 2003--2025 e rappresentano livelli medi storici, non graduatorie delle condizioni attuali. Il confronto è completato dalle variazioni tra il primo e l'ultimo anno disponibile per tutte le variabili.
+Le medie temporali nazionali permettono di descrivere la dimensione trasversale del fenomeno. Esse sono calcolate sul periodo comune 2003--2025 e rappresentano livelli medi storici, non graduatorie delle condizioni attuali. Il confronto tra le economie nazionali consente di approfondire le differenze che caratterizzano la diffusione degli strumenti di pagamento e la detenzione della liquidità bancaria all’interno dell’Area Euro. Nonostante la condivisione della moneta unica, i Paesi presentano caratteristiche economiche, istituzionali e comportamentali differenti, che possono riflettersi nei livelli medi delle variabili considerate.
+
+Al fine di rendere maggiormente immediata la lettura di tali differenze, la Figura 3.5 rappresenta graficamente le medie temporali nazionali delle tre variabili endogene, ordinando i Paesi in senso decrescente per ciascun indicatore. Tale rappresentazione permette di individuare le economie caratterizzate da valori medi più elevati o più contenuti e di valutare se il posizionamento relativo dei Paesi risulti omogeneo rispetto alle diverse dimensioni del fenomeno analizzato.
 
 ```{r cap3-paesi, include=FALSE}
 b3 <- aggregate(X3,list(Paese=c3$country),mean)
