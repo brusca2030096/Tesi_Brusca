@@ -22,19 +22,11 @@ Il campione di riferimento comprende i dodici Paesi appartenenti all'Area Euro a
 
 La scelta dell'unità di analisi comporta una precisa delimitazione dell'oggetto statistico. Il Paese-anno costituisce l'unità osservata, mentre la popolazione residente è il denominatore utilizzato per rendere confrontabili indicatori espressi originariamente in unità di misura e dimensioni demografiche differenti. La normalizzazione non rende le economie identiche e non attribuisce automaticamente a ciascuna famiglia il comportamento medio nazionale. L'analisi riguarda quindi un sistema di indicatori aggregati e non un modello di scelta individuale. Una relazione stimata sul panel non può essere trasferita al livello microeconomico senza ulteriori informazioni.
 
-La decisione di utilizzare coefficienti dinamici comuni risponde a un compromesso tra flessibilità e precisione. La stima di un VAR distinto per ciascun Paese richiederebbe di identificare numerosi parametri a partire da poco più di venti osservazioni annuali. L'aggregazione dell'intera area monetaria in un'unica serie, invece, eliminerebbe le differenze nazionali e potrebbe produrre relazioni determinate prevalentemente dalle economie di maggiori dimensioni. Il PVAR conserva le osservazioni nazionali e impone una struttura dinamica comune, la cui plausibilità dovrà essere valutata attraverso analisi di sensibilità. Non si presume che la condivisione della moneta implichi necessariamente l'identità dei comportamenti economici.
-
-L'oggetto inferenziale deve essere distinto dall'obiettivo di previsione operativa. Il riferimento alla capacità predittiva indica il contributo dei ritardi alla media condizionata delle variabili del sistema; non richiede necessariamente la costruzione di previsioni fuori campione. Una valutazione previsiva potrebbe costituire un approfondimento, ma non rappresenta una condizione per rispondere alle ipotesi formulate nel primo capitolo. Analogamente, la significatività di una relazione ritardata non implica che un intervento esogeno sulla variabile sorgente produca una variazione della variabile destinataria della medesima entità.
-
-La strategia metodologica distingue infine le decisioni definibili prima dell'osservazione dei risultati dalle decisioni condizionate alle proprietà delle serie. Appartengono al primo gruppo la composizione del sistema, le famiglie di restrizioni da verificare e la natura non strutturale dell'interpretazione. Appartengono al secondo la trasformazione delle variabili, la specificazione deterministica, l'ordine autoregressivo e l'adeguatezza dello stimatore. Questa distinzione riduce il rischio che le scelte tecniche siano motivate retrospettivamente dalla significatività delle relazioni economiche.
+La decisione di utilizzare coefficienti dinamici comuni risponde a un compromesso tra flessibilità e precisione. La stima di un VAR distinto per ciascun Paese richiederebbe di identificare numerosi parametri a partire da poco più di venti osservazioni annuali. L'aggregazione dell'intera area monetaria in un'unica serie, invece, eliminerebbe le differenze nazionali e potrebbe produrre relazioni determinate prevalentemente dalle economie di maggiori dimensioni. Il PVAR conserva le osservazioni nazionali e impone una struttura dinamica comune, la cui plausibilità dovrà essere valutata attraverso analisi di sensibilità. Non si presume che la condivisione della moneta implichi necessariamente l'identità dei comportamenti economici.La strategia metodologica distingue infine le decisioni definibili prima dell'osservazione dei risultati dalle decisioni condizionate alle proprietà delle serie. Appartengono al primo gruppo la composizione del sistema, le famiglie di restrizioni da verificare e la natura non strutturale dell'interpretazione. Appartengono al secondo la trasformazione delle variabili, la specificazione deterministica, l'ordine autoregressivo e l'adeguatezza dello stimatore. Questa distinzione riduce il rischio che le scelte tecniche siano motivate retrospettivamente dalla significatività delle relazioni economiche.
 
 ## I modelli econometrici per dati panel
 
-I dati panel, denominati anche dati longitudinali (*longitudinal data*), rappresentano una particolare tipologia di dati statistici caratterizzata dall'osservazione delle medesime unità statistiche in differenti periodi temporali. La loro peculiarità consiste nella combinazione di due dimensioni informative: una dimensione trasversale, relativa alla pluralità delle unità osservate, e una dimensione temporale, relativa alla successione dei periodi di osservazione.
-
-A differenza dei dati sezionali (*cross-sectional data*), che descrivono una pluralità di unità statistiche in un determinato istante temporale, e delle serie storiche (*time series data*), che descrivono l'evoluzione di uno o più fenomeni nel corso del tempo, i dati panel consentono di osservare contemporaneamente le differenze tra le unità statistiche e i cambiamenti che si manifestano all'interno di ciascuna di esse nel tempo.
-
-Un panel raccoglie osservazioni riferite alle medesime unità statistiche in più periodi. Indicando con i l'unità e con t il periodo, una variabile è rappresentata da $y_{it}$, con i = 1, ..., N e t = 1, ..., T. Un panel è bilanciato quando tutte le unità sono osservate negli stessi periodi; la presenza di valori mancanti può ridurre il campione effettivamente utilizzabile anche in una base dati organizzata su una griglia completa.
+I dati panel, denominati anche dati longitudinali (*longitudinal data*), rappresentano una particolare tipologia di dati statistici caratterizzata dall'osservazione delle medesime unità statistiche in differenti periodi temporali. La loro peculiarità consiste nella combinazione di due dimensioni informative: una dimensione trasversale, relativa alla pluralità delle unità osservate, e una dimensione temporale, relativa alla successione dei periodi di osservazione.Un panel raccoglie osservazioni riferite alle medesime unità statistiche in più periodi. Indicando con i l'unità e con t il periodo, una variabile è rappresentata da $y_{it}$, con i = 1, ..., N e t = 1, ..., T. Un panel è bilanciato quando tutte le unità sono osservate negli stessi periodi; la presenza di valori mancanti può ridurre il campione effettivamente utilizzabile anche in una base dati organizzata su una griglia completa.
 
 La distinzione tra variabilità interna alle unità (within) e variabilità tra unità (between) è fondamentale. La prima riguarda l'evoluzione di una variabile rispetto alla media del singolo Paese; la seconda riguarda le differenze tra le medie nazionali. In un panel bilanciato la variabilità totale può essere scomposta nelle due componenti mediante la seguente identità:
 
@@ -104,67 +96,39 @@ La trasformazione within non risolve automaticamente l'endogeneità del regresso
 
 ## I modelli vettoriali autoregressivi
 
-I modelli vettoriali autoregressivi (*Vector Autoregressive Models*, VAR) rappresentano una classe di modelli statistici multivariati finalizzati allo studio delle relazioni dinamiche tra più serie storiche. Resi centrali nell'analisi macroeconometrica dal contributo di @sims1980, tali modelli hanno assunto un ruolo fondamentale nello studio delle interdipendenze temporali tra differenti variabili economiche.
+I modelli vettoriali autoregressivi (*Vector Autoregressive Models*, VAR) rappresentano una classe di modelli statistici multivariati finalizzati allo studio delle relazioni dinamiche tra più serie storiche. Resi centrali nell’analisi macroeconometrica dal contributo di @sims1980, tali modelli hanno assunto un ruolo fondamentale nello studio delle interdipendenze temporali tra differenti variabili economiche, offrendo un quadro metodologico particolarmente adatto all’analisi di fenomeni caratterizzati da relazioni reciproche e meccanismi di retroazione. Nell’analisi dei fenomeni economici, infatti, l’evoluzione di una determinata grandezza difficilmente può essere considerata indipendentemente dal comportamento delle altre variabili che caratterizzano il sistema di riferimento. Le relazioni economiche possono svilupparsi attraverso processi di aggiustamento graduale, manifestarsi con differenti ritardi temporali e generare interazioni che si protraggono nel corso del tempo. In tale contesto, l’analisi separata delle singole serie storiche può fornire una rappresentazione soltanto parziale dei fenomeni osservati.
 
-La caratteristica fondamentale dei modelli VAR consiste nel considerare congiuntamente un insieme di variabili endogene, ciascuna delle quali viene espressa in funzione dei propri valori passati e dei valori passati delle altre variabili appartenenti al sistema. Tale impostazione consente di superare la prospettiva univariata, nella quale l'evoluzione di una variabile viene analizzata prevalentemente sulla base della propria dinamica temporale, introducendo una rappresentazione congiunta dei fenomeni osservati.
+La caratteristica fondamentale dei modelli VAR consiste nel considerare congiuntamente un insieme di variabili endogene, ciascuna delle quali viene espressa in funzione dei propri valori passati e dei valori passati delle altre variabili appartenenti al sistema. Tale impostazione consente di superare la prospettiva univariata, nella quale l’evoluzione di una variabile viene analizzata prevalentemente sulla base della propria dinamica temporale, introducendo una rappresentazione congiunta dei fenomeni osservati.
 
-L'impiego dei modelli VAR risulta particolarmente rilevante nello studio dei fenomeni economici caratterizzati da relazioni reciproche, meccanismi di retroazione e processi di aggiustamento che si sviluppano nel corso del tempo. Attraverso questa rappresentazione è possibile analizzare la persistenza delle variabili, le loro interdipendenze dinamiche e, sotto opportune condizioni di identificazione, la propagazione degli shock all'interno del sistema.
+Un elemento distintivo di questo approccio risiede nella possibilità di analizzare le relazioni dinamiche senza imporre preventivamente una rigida distinzione tra variabili dipendenti e indipendenti all’interno del sistema endogeno. Ciascuna variabile assume, infatti, il ruolo di variabile dipendente nella propria equazione e contribuisce, attraverso i suoi valori ritardati, alla spiegazione dell’evoluzione delle altre. Questa caratteristica rende i modelli VAR particolarmente appropriati quando la direzione delle interdipendenze economiche non è definibile a priori e costituisce essa stessa un oggetto di indagine empirica.
 
-### Forma ridotta e struttura del sistema
+La rilevanza di tali modelli non si esaurisce nella capacità di rappresentare le relazioni tra le variabili, ma riguarda anche la possibilità di studiarne la persistenza temporale, la trasmissione delle innovazioni e i processi attraverso i quali una variazione iniziale può propagarsi all’interno del sistema. Per queste ragioni, i modelli vettoriali autoregressivi trovano ampia applicazione nell’analisi macroeconomica, monetaria e finanziaria, contribuendo alla comprensione delle interazioni tra grandezze economiche osservate nel corso del tempo.
 
-Un VAR di ordine p descrive un vettore $y_{t}$ di K variabili mediante i propri ritardi e un vettore di innovazioni $u_{t}$ [@lutkepohl2005]:
+Dal punto di vista formale, un VAR di ordine $p$ descrive un vettore $\mathbf{y}_t$ di $K$ variabili mediante i propri ritardi e un vettore di innovazioni $\mathbf{u}_t$ [@lutkepohl2005]:
 
-$$
-y_t=c+A_1y_{t-1}+\cdots+A_py_{t-p}+u_t\tag{2.7}
-$$
+\begin{equation}
+\mathbf{y}_t =
+\mathbf{c} +
+\mathbf{A}_1\mathbf{y}_{t-1} +
+\cdots +
+\mathbf{A}_p\mathbf{y}_{t-p} +
+\mathbf{u}_t
+(\#eq:var-forma-ridotta)
+\end{equation}
 
-Ogni matrice $A_{j}$ ha dimensione K $\times$ K. L'elemento nella riga r e nella colonna s rappresenta il coefficiente del ritardo j della variabile s nell'equazione della variabile r. Gli elementi diagonali descrivono la persistenza propria; quelli fuori diagonale rappresentano contributi predittivi incrociati.
+dove $\mathbf{c}$ rappresenta il vettore delle intercette, $p$ indica l’ordine autoregressivo del modello e le matrici $\mathbf{A}_j$ contengono i coefficienti che regolano le interdipendenze dinamiche tra le variabili.
 
-Nella formulazione standard le innovazioni hanno media nulla, sono serialmente incorrelate e possiedono matrice di covarianza $\Sigma _{u}$. Quest'ultima non è necessariamente diagonale. La correlazione contemporanea tra innovazioni non identifica di per sé la direzione di una relazione causale. Il VAR in forma ridotta separa pertanto la dinamica ritardata dalla questione dell'identificazione degli shock.
+Ogni matrice $\mathbf{A}_j$ ha dimensione $K \times K$. L’elemento nella riga $r$ e nella colonna $s$ rappresenta il coefficiente del ritardo $j$ della variabile $s$ nell’equazione della variabile $r$. Gli elementi diagonali descrivono la persistenza propria, mentre quelli fuori diagonale rappresentano i contributi predittivi incrociati.
+
+Nella formulazione standard le innovazioni hanno media nulla, sono serialmente incorrelate e possiedono matrice di covarianza $\boldsymbol{\Sigma}_u$. Quest’ultima non è necessariamente diagonale. La correlazione contemporanea tra innovazioni non identifica di per sé la direzione di una relazione causale. Il VAR in forma ridotta separa pertanto la dinamica ritardata dalla questione dell’identificazione degli shock.
 
 Con regressori identici in tutte le equazioni e sotto le condizioni classiche, la stima OLS equazione per equazione coincide con la stima GLS del sistema SUR. Tale equivalenza non elimina la necessità di considerare la covarianza tra coefficienti di equazioni differenti quando si costruiscono test congiunti. Nel panel dinamico, inoltre, la presenza degli effetti individuali modifica le proprietà della stima.
-
-### Stabilità e rappresentazione a media mobile
-
-La stabilità del VAR può essere verificata mediante il polinomio matriciale:
-
-$$
-A(z)=I_K-A_1z-\cdots-A_pz^p\tag{2.8}
-$$
-
-La condizione di stabilità richiede che det A(z) non si annulli per valori di z di modulo minore o uguale a uno. Equivalentemente, tutti gli autovalori della matrice companion devono avere modulo strettamente inferiore a uno. La matrice companion raccoglie le matrici autoregressive nella prima riga di blocchi e le identità sulla sottodiagonale, consentendo di rappresentare un VAR(p) come un sistema di primo ordine di dimensione Kp.
-
-In assenza di regressori variabili nel tempo, un sistema stabile ammette una rappresentazione a media mobile attorno alla propria media $\mu $:
-
-$$
-y_t-\mu=\sum_{h=0}^{\infty}\Psi_h u_{t-h}\tag{2.9}
-$$
-
-$$
-\Psi_0=I_K;\quad \Psi_h=\sum_{j=1}^{\min(p,h)}A_j\Psi_{h-j}\tag{2.10}
-$$
-
-Le matrici $\Psi $ descrivono la propagazione delle innovazioni. Nel caso VAR(1), $\Psi _{h}$ = $A_{1}^{h}$. Un coefficiente incrociato nullo al primo ritardo non implica quindi necessariamente assenza di risposta a orizzonti successivi: una relazione indiretta può transitare attraverso la terza variabile. La stabilità costituisce un requisito per interpretare le risposte come effetti transitori attorno a un equilibrio stazionario, ma non dimostra che le serie originarie siano stazionarie.
-
-### Propagazione dinamica e previsione condizionata
-
-Per un VAR di primo ordine, la sostituzione ricorsiva dell'equazione del periodo precedente consente di esplicitare la dipendenza da innovazioni passate. Dopo h iterazioni, il contributo dello stato iniziale è rappresentato da $A_{1}$ elevata alla potenza h. La stabilità garantisce che tale contributo converga a zero. La condizione riguarda l'intero sistema e non soltanto il valore assoluto dei coefficienti diagonali: anche coefficienti autoregressivi propri inferiori all'unità possono coesistere con una dinamica instabile generata dalle interazioni incrociate.
-
-La previsione a un passo si ottiene sostituendo alle innovazioni future il loro valore atteso condizionato, pari a zero sotto le ipotesi del modello. Per orizzonti superiori, la previsione utilizza ricorsivamente le previsioni delle variabili endogene. Nel caso con regressori macroeconomici esterni al blocco autoregressivo, la previsione richiede anche un percorso futuro per tali regressori. Le risposte dinamiche calcolate mantenendo fisso tale percorso sono quindi condizionate e non descrivono tutte le retroazioni possibili tra sistema dei pagamenti e condizioni macroeconomiche.
-
-Per chiarire il significato delle interazioni indirette, si consideri un esempio puramente teorico in cui il coefficiente dei pagamenti con carta nell'equazione dei depositi sia nullo, mentre il coefficiente dei pagamenti nell'equazione dei prelievi e quello dei prelievi nell'equazione dei depositi siano diversi da zero. L'elemento corrispondente della matrice $A_{1}^{2}$ può risultare non nullo, poiché contiene il prodotto dei due coefficienti. Una relazione indiretta può quindi emergere a due periodi anche quando il collegamento diretto a un periodo è assente. Questo esempio non rappresenta un risultato atteso o stimato per il campione, ma illustra il motivo per cui l'analisi sistemica non si esaurisce nella lettura dei singoli coefficienti.
-
-La rappresentazione a media mobile consente inoltre di ricavare, per un VAR stabile, la matrice di covarianza incondizionata delle variabili, nel caso in cui non siano presenti regressori stocastici esterni. Essa è data dalla somma delle matrici $\Psi _{h}$$\Sigma _{u}$$\Psi _{h}^{\prime}$ per h da zero a infinito. La convergenza di tale somma dipende dalla stabilità. In un sistema con radici vicine all'unità, la propagazione può essere molto persistente e la stima delle quantità di lungo periodo particolarmente incerta. Per questo motivo la verifica della stabilità precede l'interpretazione delle funzioni di risposta.
 
 ## Il modello Panel Vector Autoregressive
 
 Il modello vettoriale autoregressivo per dati panel (*Panel Vector Autoregressive Model*, PVAR) rappresenta un'estensione dei tradizionali modelli vettoriali autoregressivi a contesti caratterizzati dalla presenza simultanea di una dimensione temporale e di una dimensione trasversale. Tale approccio nasce dall'integrazione tra la struttura informativa dei dati panel e la rappresentazione dinamica multivariata propria dei modelli VAR, consentendo di analizzare congiuntamente l'evoluzione di più variabili osservate per una pluralità di unità statistiche nel corso del tempo.
 
 Analogamente ai modelli VAR tradizionali, il PVAR considera un sistema di variabili endogene, ciascuna delle quali dipende dai propri valori passati e da quelli delle altre variabili appartenenti al sistema. L'elemento distintivo risiede nella possibilità di estendere tale rappresentazione a più unità statistiche, tenendo conto, attraverso opportune specificazioni, della presenza di caratteristiche individuali non osservate e di fattori temporali comuni.
-
-L'impiego dei modelli PVAR assume particolare rilevanza negli studi macroeconomici comparati, nei quali l'obiettivo consiste nell'analizzare le interdipendenze dinamiche tra differenti grandezze economiche utilizzando le informazioni provenienti da più economie nazionali. La combinazione delle dimensioni trasversale e temporale permette di ampliare la base informativa rispetto all'analisi di singole serie storiche nazionali, mentre l'eventuale imposizione di coefficienti dinamici comuni consente di individuare relazioni condivise tra le unità considerate.
-
-### Specificazione di riferimento
 
 I modelli PVAR combinano la struttura vettoriale autoregressiva con la dimensione longitudinale. Tra i riferimenti figurano @holtzeakin1988, @love2006 e @abrigo2016. Nel presente lavoro si considera una forma ridotta con coefficienti dinamici comuni, effetti individuali e temporali e un blocco di controlli macroeconomici.
 
@@ -190,16 +154,6 @@ $$
 
 La specificazione comprende nove coefficienti autoregressivi e nove coefficienti macroeconomici, oltre agli effetti fissi e ai parametri della covarianza delle innovazioni. Con p ritardi il blocco autoregressivo comprende 9p coefficienti. La parsimonia è quindi particolarmente importante in un panel di dimensioni contenute.
 
-La scelta di coefficienti comuni implica che il modello descriva una dinamica condivisa stimata sull'insieme dei Paesi, mentre gli effetti fissi consentono differenze persistenti nei livelli. Non equivale a stimare dodici sistemi nazionali distinti. Se le dinamiche sono fortemente eterogenee, il coefficiente comune può non rappresentare adeguatamente le singole economie. L'analisi di sensibilità dovrà pertanto considerare l'influenza dei singoli Paesi e l'eventuale eterogeneità residua.
-
-### Trasformazioni e interpretazione dei parametri
-
-La scelta tra livelli, logaritmi e differenze deve essere distinta dalla scelta dello stimatore. Il logaritmo naturale può ridurre l'asimmetria e rendere interpretabili i coefficienti tra variabili logaritmiche come elasticità dinamiche condizionate. È definito soltanto per valori strettamente positivi. Eventuali zeri devono essere verificati rispetto alle fonti prima di decidere il trattamento; non è opportuno sostituirli automaticamente con una costante arbitraria.
-
-La differenza prima del logaritmo rappresenta approssimativamente il tasso di crescita; moltiplicata per cento esprime la variazione logaritmica in punti percentuali. In un modello in differenze logaritmiche, un coefficiente descrive una relazione tra dinamiche di crescita, non tra livelli delle consistenze. I controlli già espressi come tassi non richiedono automaticamente un'ulteriore differenziazione o trasformazione logaritmica, anche perché possono assumere valori nulli o negativi.
-
-Le trasformazioni statistiche non modificano la natura economica delle misure: le operazioni con carta e i prelievi sono flussi di conteggi, mentre i depositi costituiscono uno stock. La relazione tra queste variabili non è un'identità contabile e non consente di ricostruire trasferimenti individuali tra contante e conti bancari.
-
 ### Insieme informativo e significato dei controlli
 
 La scelta di utilizzare i controlli macroeconomici ritardati di un periodo costituisce una specificazione iniziale motivata dalla sequenza temporale delle osservazioni. Il tasso di crescita del PIL e l'inflazione annuale sono misure riferite all'intero anno, mentre i depositi sono rilevati alla fine del periodo. L'impiego contemporaneo di queste variabili potrebbe incorporare informazioni generate simultaneamente alle decisioni di pagamento e di detenzione della liquidità. Il ritardo riduce questa sovrapposizione temporale, ma non dimostra l'ortogonalità rispetto alle innovazioni successive. La persistenza di shock non osservati può infatti generare correlazioni anche tra regressori ritardati ed errori correnti.
@@ -218,7 +172,7 @@ Le origini dell'endogeneità possono essere ricondotte a differenti fenomeni, tr
 
 Nel corso del tempo, la letteratura econometrica ha sviluppato differenti approcci finalizzati ad affrontare tali problematiche, tra cui i metodi basati sulle variabili strumentali, il metodo generalizzato dei momenti e le procedure di correzione della distorsione degli stimatori. La scelta tra queste metodologie dipende da molteplici fattori, quali la dimensione trasversale e temporale del panel, la natura delle variabili considerate e la validità delle ipotesi statistiche sottostanti.
 
-### Distorsione dinamica e differenziazione
+### Stimatore GMM
 
 Nel PVAR gli effetti individuali sono presenti in tutte le equazioni. L'applicazione della trasformazione within genera il problema di distorsione dinamica già discusso. Anche la differenziazione prima, pur eliminando gli effetti individuali, non rende automaticamente esogeni i regressori ritardati:
 
@@ -227,8 +181,6 @@ $$
 $$
 
 Nel caso di un solo ritardo, $\Delta y_{i,t-1}$ contiene l'innovazione $u_{i,t-1}$, che compare con segno negativo in $\Delta u_{it}$. La correlazione risultante rende inappropriata la stima OLS della semplice equazione differenziata. Sotto assenza di autocorrelazione delle innovazioni in livelli e condizioni di predeterminazione, i livelli sufficientemente ritardati possono fornire strumenti validi. L'uso di strumenti richiede sia ortogonalità rispetto all'errore trasformato sia rilevanza rispetto ai regressori strumentati.
-
-### Metodo generalizzato dei momenti
 
 Il Generalized Method of Moments (GMM), formalizzato da @hansen1982, consente di stimare parametri sulla base di restrizioni di ortogonalità. Indicando con $\theta $ il vettore dei parametri e con $Z_{i}$ la matrice degli strumenti, le condizioni di momento assumono la forma:
 
@@ -268,15 +220,7 @@ Il System GMM di @blundell1998 combina momenti delle equazioni differenziate e d
 
 Nel metodo GMM la disponibilità di condizioni di ortogonalità non garantisce di per sé l'identificazione. Sia q il numero di momenti e k il numero di parametri da stimare. Una condizione necessaria è q $\ge$ k; localmente, la matrice jacobiana delle condizioni di momento rispetto ai parametri deve avere rango k. Se i momenti sono quasi insensibili a variazioni dei parametri, l'identificazione può risultare debole anche quando il conteggio degli strumenti appare sufficiente.
 
-Nel modello lineare, il problema può essere espresso mediante la matrice delle covarianze campionarie tra strumenti e regressori trasformati. La rilevanza degli strumenti dipende dalla capacità dei livelli passati di spiegare le variazioni successive. Per una serie molto persistente, il livello ritardato può essere scarsamente informativo rispetto alla differenza prima. La debolezza degli strumenti si manifesta attraverso elevata incertezza, instabilità delle stime e distribuzioni campionarie che possono discostarsi sensibilmente dalle approssimazioni normali.
-
-Un esempio teorico chiarisce la proliferazione degli strumenti. In una singola equazione dinamica con T periodi completi e un ritardo, utilizzando tutti i livelli disponibili dal secondo ritardo in poi per le equazioni differenziate, il numero di colonne non aggregate relative a una sola variabile è (T-2)(T-1)/2. Con T = 23 si ottengono 231 colonne potenziali per una variabile, prima di considerare gli altri regressori. Il conteggio effettivo dipende dalle trasformazioni, dalle restrizioni sui ritardi, dai dati mancanti e dall'implementazione. L'esempio mostra perché l'utilizzo indiscriminato degli strumenti non sia sostenibile nel presente contesto.
-
-La matrice di ponderazione ottimale è costruita a partire dalla covarianza dei momenti. Se i contributi sono aggregati per Paese, una stima della covarianza ottenuta da dodici vettori di momenti ha rango non superiore a dodici, o undici se centrata. Quando il numero dei momenti supera tale limite, l'inversione ordinaria può non essere possibile. L'utilizzo di una pseudoinversa non ripristina l'informazione mancante e non garantisce la validità dei test di sovraidentificazione. Questo vincolo è particolarmente rilevante quando si intende effettuare inferenza congiunta su più equazioni.
-
 La strategia di contenimento degli strumenti deve quindi essere definita in relazione alla struttura effettiva del sistema. Si considereranno finestre di ritardi ristrette e strumenti aggregati, verificando il rango delle matrici e la sensibilità dei risultati. Qualora la riduzione degli strumenti impedisca l'identificazione dei coefficienti, il GMM non sarà considerato un'alternativa empiricamente adeguata.
-
-### Dimensione campionaria e proliferazione degli strumenti
 
 Gli stimatori GMM dinamici sono comunemente giustificati mediante approssimazioni asintotiche con N crescente e T contenuto. Nel presente caso N è pari a dodici e T potenziale a ventiquattro. L'impiego automatico del GMM con tutti i ritardi disponibili sarebbe quindi poco prudente.
 
@@ -298,17 +242,7 @@ L'applicabilità di questa correzione richiede stabilità dei parametri tra sott
 
 La strategia proposta considera come primo candidato il PVAR a effetti fissi con una correzione dinamica appropriata, da confrontare con la stima within non corretta e, se sostenibile, con una specificazione GMM parsimoniosa. La disponibilità di un'implementazione verificabile per il sistema multivariato, la struttura degli errori e le proprietà delle serie costituiscono criteri di scelta. Una correzione sviluppata per una singola equazione non deve essere trasferita al sistema senza verificare le condizioni di applicabilità e la costruzione della covarianza congiunta.
 
-La scelta definitiva non sarà basata sul numero di coefficienti significativi, ma sulla coerenza delle ipotesi statistiche, sulla stabilità numerica e sulla credibilità dell'inferenza. Qualora nessuno degli stimatori consenta una verifica affidabile, sarà necessario ridimensionare le conclusioni o riformulare la specificazione, documentando le motivazioni.
-
-### Distorsione, varianza e scelta dello stimatore in campioni finiti
-
-La valutazione di uno stimatore non può essere ricondotta esclusivamente alla consistenza asintotica. In un campione finito è necessario considerare anche il compromesso tra distorsione e variabilità. Per uno stimatore scalare, l'errore quadratico medio è pari alla somma della varianza e del quadrato della distorsione. Una correzione che riduce la distorsione può aumentare la varianza e non migliorare necessariamente l'errore quadratico medio. Nel sistema multivariato la stessa considerazione riguarda le singole componenti del vettore dei parametri e le loro combinazioni.
-
-Nel modello autoregressivo scalare a effetti fissi, sotto condizioni semplificate, la distorsione principale dello stimatore within è approssimativamente pari a -(1+$\rho $)/(T-1). Con una persistenza ipotetica di 0,8 e T pari a 23, tale approssimazione produce una distorsione di circa -0,082. Il calcolo ha finalità illustrative: non costituisce una stima della distorsione del PVAR, che dipende dall'intera matrice dinamica, dai regressori e dagli effetti temporali. Esso mostra tuttavia che una dimensione temporale superiore a venti periodi non rende automaticamente trascurabile il problema.
-
-La correzione analitica richiede una derivazione compatibile con la struttura del modello. Una correzione jackknife temporale richiede invece che le stime ottenute nei sottoperiodi siano confrontabili. Nel nostro campione, la divisione temporale può separare fasi di forte espansione dei pagamenti digitali da fasi caratterizzate da crisi finanziarie o da modifiche nelle definizioni statistiche. Se i parametri non sono stabili, la differenza tra stima completa e stime parziali può riflettere cambiamenti economici e non soltanto distorsione statistica.
-
-Il confronto tra stimatori sarà pertanto organizzato a parità di variabili, trasformazioni, ordine dei ritardi e campione, quando possibile. La stima within costituirà un riferimento trasparente per valutare l'entità delle correzioni; non verrà considerata automaticamente consistente per T fisso. Un eventuale stimatore corretto sarà utilizzato come riferimento principale soltanto se la sua implementazione e la relativa procedura inferenziale sono adeguate. La scelta di un metodo non disponibile in forma verificabile non può essere sostituita da una semplice correzione numerica dei coefficienti accompagnata dagli errori standard dello stimatore originario.
+La scelta definitiva non sarà basata sul numero di coefficienti significativi, ma sulla coerenza delle ipotesi statistiche, sulla stabilità numerica e sulla credibilità dell'inferenza. Qualora nessuno degli stimatori consenta una verifica affidabile, sarà necessario ridimensionare le conclusioni o riformulare la specificazione, documentando le motivazioni.Il confronto tra stimatori sarà pertanto organizzato a parità di variabili, trasformazioni, ordine dei ritardi e campione, quando possibile. La stima within costituirà un riferimento trasparente per valutare l'entità delle correzioni; non verrà considerata automaticamente consistente per T fisso. Un eventuale stimatore corretto sarà utilizzato come riferimento principale soltanto se la sua implementazione e la relativa procedura inferenziale sono adeguate. La scelta di un metodo non disponibile in forma verificabile non può essere sostituita da una semplice correzione numerica dei coefficienti accompagnata dagli errori standard dello stimatore originario.
 
 ## Proprietà delle serie e diagnostica econometrica
 
@@ -335,8 +269,6 @@ L'ipotesi nulla è $\gamma $ = 0, corrispondente alla presenza di una radice uni
 I test panel possono integrare l'informazione tra Paesi. @levin2002 adottano restrizioni comuni sulla dinamica autoregressiva; @im2003 consentono eterogeneità e verificano l'ipotesi nulla di radice unitaria in tutte le unità contro un'alternativa in cui almeno una frazione delle serie è stazionaria. Le versioni standard di questi test richiedono condizioni sulla dipendenza trasversale che possono risultare poco plausibili in un'unione monetaria.
 
 @pesaran2007 propone regressioni ADF aumentate con medie trasversali, dalle quali deriva il test CIPS. Le medie trasversali approssimano la componente comune delle serie. L'utilizzo di tale procedura non elimina i limiti derivanti da N e T ridotti; i risultati dovranno essere confrontati con l'evidenza grafica, la persistenza stimata e la plausibilità economica delle trasformazioni. Il mancato rifiuto della radice unitaria non costituisce prova definitiva della sua presenza.
-
-La distinzione tra trend deterministico e stocastico può essere illustrata confrontando due processi. Nel primo, $y_{t}$ = a + bt + $v_{t}$, con $v_{t}$ stazionario, gli shock producono deviazioni transitorie rispetto a una traiettoria deterministica. Nel secondo, $y_{t}$ = $y_{t-1}$ + b + $\varepsilon _{t}$, le innovazioni modificano permanentemente il livello della serie. Sebbene entrambi possano mostrare una crescita persistente, il trattamento econometrico è differente. La rimozione di un trend lineare non elimina una radice unitaria; la differenziazione di un processo stazionario attorno a un trend può invece introdurre una dinamica a media mobile non necessaria.
 
 Nel test CIPS la regressione individuale viene aumentata con la media trasversale ritardata in livelli e con le differenze della media trasversale. La statistica complessiva è ottenuta mediando le statistiche t individuali associate al livello ritardato della variabile. I valori critici dipendono dalla dimensione del panel e dalla specificazione deterministica. L'utilizzo di medie trasversali è particolarmente pertinente per economie soggette a fattori comuni, ma non garantisce una rappresentazione completa di tutti i fattori non osservati. La presenza di più fattori, cambiamenti strutturali o forte eterogeneità può ridurre l'affidabilità del procedimento.
 
@@ -397,8 +329,6 @@ $$
 La formula non può essere trasferita automaticamente a un PVAR GMM. @andrews2001 propongono criteri di selezione dei modelli e delle condizioni di momento basati sulla statistica di sovraidentificazione e su penalizzazioni della complessità. La loro applicazione richiede condizioni di momento comparabili e una giustificazione asintotica adeguata.
 
 La specificazione iniziale sarà di primo ordine, con eventuale confronto con il secondo ordine se il campione effettivo e la diagnostica lo consentono. Il confronto dovrà utilizzare un campione comune per evitare che la variazione della funzione obiettivo dipenda soltanto dalla diversa disponibilità di osservazioni. La scelta finale terrà conto della parsimonia, dei criteri appropriati allo stimatore e dell'autocorrelazione residua.
-
-### Diagnostica degli errori e validità degli strumenti
 
 L'analisi dei residui deve verificare se la specificazione cattura adeguatamente la dinamica temporale. L'autocorrelazione residua può indicare ritardi insufficienti, variabili omesse o cambiamenti strutturali. L'eteroschedasticità e la correlazione contemporanea tra equazioni devono essere considerate nella costruzione della matrice di covarianza dei parametri.
 
@@ -466,8 +396,6 @@ Il rifiuto dell'ipotesi nulla indica che almeno un controllo contribuisce alla s
 
 L'interpretazione economica deve distinguere il tasso sui depositi dal costo opportunità complessivo della liquidità, la crescita del PIL dal livello del reddito e il tasso di inflazione dall'indice dei prezzi utilizzato per deflazionare i depositi. In particolare, la relazione tra inflazione e depositi reali può riflettere anche la costruzione della misura reale, senza identificare un meccanismo comportamentale autonomo.
 
-### Test di Wald e inferenza congiunta
-
 Le restrizioni lineari possono essere rappresentate nella forma $R\theta $ = r, dove $\theta $ contiene i coefficienti del sistema, R seleziona le combinazioni da verificare e r è il vettore dei valori imposti. La statistica di Wald è:
 
 $$
@@ -488,19 +416,9 @@ Le procedure bootstrap devono riprodurre la struttura del problema inferenziale.
 
 La distinzione tra significatività statistica e rilevanza economica sarà mantenuta in tutta l'analisi. Un coefficiente piccolo ma stimato con precisione può essere statisticamente significativo senza rappresentare un'interdipendenza economicamente rilevante. Un coefficiente di maggiore entità accompagnato da un intervallo ampio può invece essere compatibile con molteplici meccanismi. La discussione non sarà quindi limitata alla classificazione dicotomica dei risultati in significativi e non significativi.
 
-### Molteplicità delle verifiche
-
-La strategia distingue i due test generali, l'approfondimento sui depositi e le verifiche delle singole direzioni. L'esame delle relazioni specifiche sarà effettuato anche qualora il test generale non venga rifiutato, ma in tal caso le conclusioni saranno formulate con particolare cautela. Per le verifiche direzionali si considererà la correzione di @holm1979, che controlla il rischio di almeno un falso rifiuto nella famiglia di test senza richiedere indipendenza tra i p-value, purché questi siano validi.
-
-Ordinati m p-value dal più piccolo al più grande, il metodo confronta il primo con $\alpha $/m, il secondo con $\alpha $/(m-1) e così via, interrompendo i rifiuti al primo confronto non significativo. La famiglia delle sei direzioni sarà definita prima dell'analisi; analogamente si distingueranno le verifiche macroeconomiche esplorative. I due test generali e l'approfondimento sui depositi saranno riportati sia individualmente sia con una correzione congiunta di sensibilità. La correzione non compensa p-value mal calibrati né sostituisce la valutazione economica delle stime.
-
 ## Analisi delle interdipendenze dinamiche
 
 L'analisi dei sistemi dinamici multivariati non si esaurisce nella stima e nell'interpretazione dei singoli coefficienti autoregressivi. La presenza di interdipendenze tra le variabili determina, infatti, la possibilità che una perturbazione iniziale si propaghi all'interno del sistema attraverso differenti meccanismi di trasmissione, producendo effetti che si distribuiscono lungo diversi orizzonti temporali. Nell'ambito dei modelli vettoriali autoregressivi, due strumenti particolarmente rilevanti per lo studio di tali dinamiche sono rappresentati dalle funzioni di risposta all'impulso (*Impulse Response Functions*, IRF) e dalla decomposizione della varianza dell'errore di previsione (*Forecast Error Variance Decomposition*, FEVD).
-
-I due strumenti presentano, una natura complementare: mentre le funzioni di risposta all'impulso descrivono il profilo temporale delle risposte alle perturbazioni, la decomposizione della varianza fornisce informazioni sulla rilevanza relativa delle diverse fonti di innovazione. La loro interpretazione dipende, tuttavia, dalle modalità attraverso le quali vengono identificate le perturbazioni del sistema e dalle ipotesi adottate nella specificazione del modello, non implicando automaticamente l'esistenza di relazioni causali tra le variabili.
-
-### Funzioni di risposta all'impulso
 
 I coefficienti autoregressivi descrivono relazioni dirette a specifici ritardi. Le funzioni di risposta all'impulso (Impulse Response Functions, IRF) permettono di rappresentare la propagazione di un'innovazione attraverso l'intero sistema. Nel modello stabile, condizionatamente al percorso dei controlli e degli effetti temporali, la rappresentazione a media mobile definita nella sezione 2.3 consente di calcolare le risposte agli orizzonti successivi.
 
@@ -526,8 +444,6 @@ Nella formulazione lineare con le condizioni distributive appropriate, la rispos
 
 L'orizzonte sarà espresso in anni, privilegiando intervalli brevi coerenti con la frequenza e la lunghezza delle serie. Se il modello è stimato in differenze logaritmiche, le risposte riguardano variazioni dei tassi di crescita; le risposte cumulate possono descrivere variazioni del logaritmo del livello rispetto al percorso di riferimento.
 
-### Decomposizione della varianza dell'errore di previsione
-
 La Forecast Error Variance Decomposition (FEVD) misura la quota della varianza dell'errore di previsione attribuibile alle innovazioni delle diverse variabili. Per un sistema stabile con shock ortogonalizzati, la quota attribuita allo shock j nell'equazione r a orizzonte H è:
 
 $$
@@ -548,8 +464,6 @@ Gli intervalli puntuali al 95% descrivono l'incertezza a ciascun orizzonte separ
 
 Nel caso di variabili espresse in differenze logaritmiche, la risposta cumulata fino all'orizzonte H si ottiene sommando le risposte dei singoli periodi. Tale somma rappresenta la variazione del logaritmo del livello rispetto al percorso di riferimento, condizionatamente alle ipotesi del modello. Per trasformarla in una variazione percentuale esatta occorre applicare la funzione esponenziale e sottrarre uno, tenendo conto dell'eventuale moltiplicazione iniziale per cento. La cumulazione non ripristina automaticamente le relazioni di cointegrazione eventualmente omesse dalla specificazione.
 
-Infine, la dimensione dell'impulso deve essere indicata esplicitamente. Una risposta a un'innovazione pari a una deviazione standard è utile per confrontare la propagazione statistica degli shock, ma non equivale a una variazione uniforme di un pagamento pro capite o di un euro di deposito. Le risposte generalizzate rappresentano innovazioni condizionate alla covarianza osservata e non esperimenti di politica economica. In particolare, nessuna innovazione del sistema può essere identificata con l'introduzione dell'euro digitale.
-
 ## Strategia di robustezza e limiti metodologici
 
 La robustezza riguarda la capacità delle conclusioni di mantenersi ragionevolmente coerenti al variare di scelte metodologiche motivate. Non richiede che tutti i coefficienti mantengano identico valore o identica significatività. In un panel di dodici Paesi, singole economie possono esercitare un'influenza rilevante sulla stima comune.
@@ -557,8 +471,6 @@ La robustezza riguarda la capacità delle conclusioni di mantenersi ragionevolme
 Si prevede un'analisi leave-one-country-out, ricalcolando le stime dopo l'esclusione di un Paese alla volta quando il metodo rimane identificato. Particolare attenzione sarà dedicata al Lussemburgo, per le peculiarità della struttura economica e finanziaria e per le possibili discontinuità delle serie. L'esclusione non sarà giustificata dal solo fatto che migliori la significatività statistica.
 
 La presenza di dati integrati mediante fonti alternative o imputazioni richiede una verifica specifica. Le osservazioni stimate non devono essere trattate come informazioni equivalenti a rilevazioni dirette senza discutere l'incertezza introdotta. Saranno confrontate, ove possibile, le stime ottenute sul campione operativo e quelle basate sulle sole osservazioni sufficientemente comparabili. La documentazione delle fonti e dei criteri di trattamento sarà sviluppata nel capitolo 3.
-
-### Sensibilità temporale e specificazione
 
 Il periodo di osservazione comprende crisi finanziarie, cambiamenti delle condizioni monetarie e la pandemia. Gli effetti temporali consentono di assorbire una parte degli shock comuni, ma non escludono modifiche dei coefficienti dinamici. Eventuali discontinuità nella definizione statistica delle operazioni devono essere distinte da cambiamenti economici effettivi.
 
@@ -573,15 +485,3 @@ La struttura del panel consente di analizzare dinamiche aggregate nazionali, non
 La numerosità campionaria potenziale è pari a 288 osservazioni Paese-anno, derivanti dalla combinazione di dodici unità statistiche e ventiquattro periodi annuali. Il campione effettivo sarà inferiore in presenza di dati mancanti, ritardi e trasformazioni. Considerando il periodo completo dal 2003 al 2025, si dispone di 276 osservazioni Paese-anno. Un modello con un ritardo e controlli ritardati consentirebbe pertanto di utilizzare al massimo 264 osservazioni, prima di ulteriori perdite dovute alle trasformazioni econometriche. La numerosità effettiva dipenderà dalla specificazione adottata e dalle verifiche preliminari sulla qualità e sulla comparabilità delle serie statistiche.
 
 L'interpretazione delle implicazioni per l'euro digitale rimarrà distinta dall'inferenza econometrica. Il modello non contiene osservazioni relative alla detenzione o all'utilizzo dell'euro digitale e non identifica la risposta delle famiglie alla sua introduzione. Le evidenze storiche possono contribuire a discutere le condizioni iniziali del sistema monetario e transattivo, alla luce dei meccanismi teorici presentati nel capitolo precedente.
-
-### Riproducibilità e protocollo di applicazione
-
-La riproducibilità dell'analisi richiede che le decisioni relative alla costruzione del campione e alla specificazione siano documentate separatamente dai risultati. Il dataset originario, le informazioni sulle fonti e le trasformazioni saranno conservati in modo da consentire la ricostruzione delle osservazioni utilizzate. Le procedure di stima saranno implementate mediante script in R, distinguendo la preparazione dei dati, la diagnostica, la stima e la produzione dei risultati. Saranno riportate le versioni dei pacchetti utilizzati e, per le procedure stocastiche, le impostazioni necessarie alla riproduzione delle simulazioni.
-
-Il protocollo prevede innanzitutto il controllo dell'unicità delle coppie Paese-anno, della consecutività temporale e della disponibilità delle variabili. La presenza di osservazioni integrate mediante interpolazione o fonti alternative dovrà essere tracciabile anche se il dataset operativo contiene soltanto le variabili utilizzate nel modello. L'analisi di sensibilità richiede infatti di poter ricostruire quali osservazioni siano state ottenute mediante procedure differenti dalla rilevazione originaria.
-
-Successivamente si definiranno le trasformazioni candidate e si valuteranno le proprietà delle serie. La scelta dell'ordine autoregressivo sarà effettuata confrontando specificazioni parsimoniose su campioni comparabili. Il modello sarà stimato mediante procedure compatibili con le dimensioni del panel, verificando l'identificazione, la stabilità e la struttura dei residui. Soltanto dopo tali verifiche si procederà all'interpretazione inferenziale delle ipotesi economiche.
-
-La presentazione dei risultati distinguerà la specificazione principale dalle analisi di robustezza. Le eventuali modifiche introdotte dopo l'esame della diagnostica saranno motivate esplicitamente. Una specificazione alternativa che produce risultati più significativi non sarà preferita per questa sola ragione. Se le conclusioni dipendono sensibilmente dal trattamento di un Paese, dalla trasformazione di una variabile o dalla scelta dello stimatore, tale dipendenza costituirà parte del risultato scientifico.
-
-Il contributo della ricerca non è subordinato al rifiuto delle ipotesi nulle. Anche l'assenza di evidenze sufficientemente precise, o l'impossibilità di distinguere in modo robusto i meccanismi concorrenti, può fornire indicazioni sui limiti informativi delle statistiche aggregate disponibili. Il capitolo successivo presenterà le fonti e le caratteristiche delle variabili necessarie a valutare concretamente la fattibilità della strategia econometrica qui delineata.
