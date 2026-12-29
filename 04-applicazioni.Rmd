@@ -1,7 +1,88 @@
 # Presentazione dei risultati, interpretazione e confronto con la letteratura esistente {#risultati}
 
 ```{r cap4-setup, include=FALSE}
-# Risultati già stimati. Leggere tutte le colonne come testo preserva
+# Elaborazioni dal dataset del progetto, senza immagini esterne.
+cap4_file <- if (file.exists("dataset_pulito.csv")) "dataset_pulito.csv" else "dataset.csv"
+cap4_d <- read.csv(cap4_file, na.strings=c("NA", ""))
+cap4_v <- c("card_payments_per_capita","atm_withdrawals_per_capita","real_deposits_eur_per_capita","inflation_pct","deposit_rate_pct","gdp_growth_pct")
+stopifnot(all(cap4_v %in% names(cap4_d)), nrow(cap4_d)==288, !anyDuplicated(cap4_d[c("country","year")]))
+cap4_d <- subset(cap4_d, year>=2003)
+cap4_d <- cap4_d[order(cap4_d$country,cap4_d$year),]
+stopifnot(nrow(cap4_d)==276, all(complete.cases(cap4_d[cap4_v])), all(as.matrix(cap4_d[cap4_v[1:3]])>0))
+cap4_means <- aggregate(cap4_d[cap4_v],list(year=cap4_d$year),mean)
+cap4_y <- c("carte","atm","depositi")
+cap4_z <- c("inflazione","tasso","pil")
+cap4_diff <- function(x) ave(x,cap4_d$country,FUN=function(z)c(NA_real_,diff(z)))
+for(j in 1:3) cap4_d[[cap4_y[j]]] <- 100*cap4_diff(log(cap4_d[[cap4_v[j]]]))
+cap4_d$inflazione <- cap4_d$inflation_pct
+cap4_d$tasso <- cap4_diff(cap4_d$deposit_rate_pct)
+cap4_d$pil <- cap4_d$gdp_growth_pct
+cap4_reg <- paste0(c(cap4_y,cap4_z),"_L1")
+for(v in c(cap4_y,cap4_z)) cap4_d[[paste0(v,"_L1")]] <- ave(cap4_d[[v]],cap4_d$country,FUN=function(z)c(NA_real_,head(z,-1)))
+cap4_base <- cap4_d[complete.cases(cap4_d[c(cap4_y,cap4_reg)]),]
+cap4_clean <- subset(cap4_base, !(country=="ES" & year %in% 2005:2006))
+stopifnot(nrow(cap4_base)==252,nrow(cap4_clean)==250)
+cap4_fit <- function(d) {
+  X <- cbind(as.matrix(d[cap4_reg]),model.matrix(~factor(country)+factor(year),d))
+  m <- lm.fit(X,as.matrix(d[cap4_y]))
+  if(m$rank<ncol(X)) stop("Matrice del modello non a rango pieno")
+  list(b=m$coefficients[1:6,,drop=FALSE],A=t(m$coefficients[1:3,,drop=FALSE]),S=crossprod(m$residuals)/(nrow(d)-m$rank))
+}
+cap4_models <- lapply(list(Completo=cap4_base,`Senza ES 05-06`=cap4_clean),cap4_fit)
+cap4_irf <- function(m) {
+  P <- diag(3); G <- sweep(m$S,2,sqrt(diag(m$S)),"/"); r <- matrix(0,11,2)
+  for(h in 0:10) {r[h+1,] <- (P%*%G)[3,1:2]; P <- P%*%m$A}
+  r
+}
+cap4_fevd <- function(m) {
+  P <- diag(3); N <- matrix(0,3,3); out <- matrix(0,10,3)
+  for(h in 1:10) {
+    N <- N+sweep((P%*%m$S)^2,2,diag(m$S),"/")
+    out[h,] <- 100*N[3,]/sum(N[3,]); P <- P%*%m$A
+  }; out
+}
+# Bootstrap a blocchi nazionali: ricampionamento dei Paesi con reinserimento,
+# mantenendo i ritardi originari e assegnando un identificativo a ogni copia.
+# Il seme e la procedura originali non erano disponibili: le bande sono ricalcolate.
+set.seed(20261229)
+cap4_boot <- function(d,B=1999L) {
+  groups <- split(d,d$country); n <- length(groups)
+  a <- array(NA_real_,c(11,2,B)); b <- a
+  k <- 0L; attempts <- 0L
+  while(k<B && attempts<10L*B) {
+    attempts <- attempts+1L
+    ids <- sample.int(n,n,replace=TRUE)
+    dd <- do.call(rbind,lapply(seq_len(n),function(i){z<-groups[[ids[i]]];z$country<-paste0("boot",i);z}))
+    m <- tryCatch(cap4_fit(dd),error=function(e)NULL)
+    if(is.null(m) || any(!is.finite(m$A)) || any(diag(m$S)<=0)) next
+    r <- cap4_irf(m); if(any(!is.finite(r))) next
+    k <- k+1L; a[,,k] <- r; b[,,k] <- apply(r,2,cumsum)
+  }
+  stopifnot(k==B)
+  list(irf=apply(a,c(1,2),quantile,probs=c(.025,.975)),cum=apply(b,c(1,2),quantile,probs=c(.025,.975)))
+}
+cap4_bands <- lapply(list(cap4_base,cap4_clean),cap4_boot)
+cap4_point <- lapply(cap4_models,cap4_irf)
+cap4_cum <- lapply(cap4_point,function(x)apply(x,2,cumsum))
+cap4_q <- lapply(cap4_models,cap4_fevd)
+cap4_cols <- c("#24659A","#B45F36")
+cap4_fmt <- function(x,d=3) { z<-formatC(x,format="f",digits=d,decimal.mark=","); if(!is.null(dim(x))) dim(z)<-dim(x); z }
+cap4_pipe <- function(headers,rows) paste(c(paste(headers,collapse="|"),apply(rows,1,paste,collapse="|")),collapse="\n")
+cap4_plot_irf <- function(cumulative=FALSE) {
+  old <- par(mfrow=c(1,2),mar=c(4,4,3,1)); on.exit(par(old))
+  pts <- if(cumulative) cap4_cum else cap4_point
+  typ <- if(cumulative) "cum" else "irf"
+  for(j in 1:2) {
+    lim <- range(0,unlist(lapply(pts,function(x)x[,j])),unlist(lapply(cap4_bands,function(x)x[[typ]][,,j])))
+    plot(0:10,pts[[1]][,j],type="n",ylim=lim,xlab="Anni",ylab="Punti logaritmici",main=c("Shock carte","Shock ATM")[j])
+    for(i in 1:2) {ci<-cap4_bands[[i]][[typ]][,,j];polygon(c(0:10,10:0),c(ci[1,],rev(ci[2,])),col=adjustcolor(cap4_cols[i],alpha.f=.18),border=NA)}
+    abline(h=0,lty=3,col="gray40")
+    for(i in 1:2) lines(0:10,pts[[i]][,j],col=cap4_cols[i],lwd=2,lty=i)
+    legend("topright",legend=names(cap4_models),col=cap4_cols,lty=1:2,lwd=2,bty="n",cex=.75)
+  }
+}
+
+# Le tabelle non ancora automatizzate riportano i risultati già stimati. Leggere tutte le colonne come testo preserva
 # virgole decimali, zeri finali, limiti dei p-value e trattini del Word.
 cap4_tabella <- function(dati, titolo, nota, allinea) {
   x <- utils::read.table(text = dati, sep = "|", header = TRUE,
@@ -60,7 +141,9 @@ Come mostra la Tabella \@ref(tab:cap4-indicatori), nel periodo comune 2003–202
 La serie dei depositi comprende le famiglie e le istituzioni senza scopo di lucro al loro servizio. Il Paese identifica il luogo di segnalazione della banca, mentre le controparti possono risiedere in altri Paesi dell’area euro. Il rapporto con la popolazione nazionale serve quindi a confrontare economie di dimensioni diverse. Nei centri finanziari internazionali, in particolare, il valore pro capite può discostarsi dal saldo medio effettivamente detenuto dai residenti. Per confrontare le tre traiettorie, espresse in unità di misura diverse, nella Figura \@ref(fig:cap4-andamenti) si pone pari a 100 la media di ciascun indicatore nel 2003.
 
 ```{r cap4-andamenti, echo=FALSE, fig.align="center", out.width="100%", fig.cap="Evoluzione delle medie nazionali dei tre indicatori (2003 = 100). Medie non ponderate dei dodici Paesi. Fonte: elaborazione propria sui dati del panel."}
-knitr::include_graphics("figure/cap4/andamenti.png")
+cap4_idx <- sweep(as.matrix(cap4_means[cap4_v[1:3]]),2,as.numeric(unlist(cap4_means[1,cap4_v[1:3]])),"/")*100
+matplot(cap4_means$year,cap4_idx,type="l",lty=1:3,lwd=2,col=c("#24659A","#B45F36","#38836A"),xlab="Anno",ylab="Indice (2003 = 100)")
+legend("topleft",c("Carte","ATM","Depositi reali"),col=c("#24659A","#B45F36","#38836A"),lty=1:3,lwd=2,bty="n")
 ```
 
 La distanza che si apre nel grafico tra la curva delle carte e quella dei depositi riflette anche la diversa natura delle due misure. La prima registra quante volte si utilizza uno strumento nel corso di un anno. La seconda misura quanta liquidità si detiene in una particolare forma. L’espansione delle operazioni elettroniche può derivare dalla sostituzione di pagamenti precedentemente eseguiti in contante, da un aumento del numero complessivo di operazioni o dalla diffusione di contesti di acquisto nei quali la carta rappresenta uno strumento particolarmente conveniente. La crescita o la contrazione dei depositi dipende invece sia dalle esigenze transattive sia dall’accumulazione del risparmio, dalle scelte di portafoglio e dalle variazioni del potere d’acquisto. Le tre serie osservate misurano quindi fenomeni collegati, ma non coincidenti.
@@ -75,16 +158,7 @@ Le differenze fra economie aiutano a capire perché anche la relazione apparente
 
 ```{r cap4-indicatori, echo=FALSE, results="asis"}
 cap4_tabella(
-  dati = "Anno|Carte pro cap.|ATM pro cap.|Dep. reali €/cap.|Inflaz. %|PIL %
-2003|48,32|23,87|7182,10|2,38|1,52
-2008|75,37|25,49|6906,35|3,45|0,13
-2009|77,24|25,34|9413,97|0,22|−4,19
-2019|193,77|22,39|13717,80|1,18|2,18
-2020|193,53|16,48|15439,23|0,15|−4,95
-2021|220,63|15,43|16406,41|2,38|7,07
-2022|262,70|15,08|14832,72|8,58|4,22
-2023|293,82|15,21|12311,82|4,75|0,42
-2025|354,29|13,90|12329,04|2,38|1,80",
+  dati = cap4_pipe(c("Anno","Carte pro cap.","ATM pro cap.","Dep. reali €/cap.","Inflaz. %","PIL %"),cbind(cap4_means$year[cap4_means$year %in% c(2003,2008,2009,2019:2023,2025)],apply(cap4_means[cap4_means$year %in% c(2003,2008,2009,2019:2023,2025),cap4_v[c(1:4,6)]],2,cap4_fmt,d=2))),
   titolo = "Evoluzione degli indicatori in alcuni anni significativi.",
   nota = "Fonte: elaborazione propria sui dati del panel. Medie nazionali non ponderate, 12 Paesi.",
   allinea = "lrrrrr"
@@ -140,13 +214,7 @@ La prima differenza riduce il campione da 276 a 264 osservazioni (2004–2025). 
 
 ```{r cap4-trasformazioni, echo=FALSE, results="asis"}
 cap4_tabella(
-  dati = "Variabile|Media|Mediana|Minimo|Massimo
-Carte|9,671|8,512|−12,408|74,398
-ATM|−2,241|−1,273|−68,999|92,859
-Depositi|3,266|4,010|−26,548|108,221
-Inflazione|2,131|1,950|−1,700|11,600
-Δ Tasso|−0,023|−0,011|−1,708|1,058
-PIL|1,569|1,700|−10,900|24,600",
+  dati = cap4_pipe(c("Variabile","Media","Mediana","Minimo","Massimo"),cbind(c("Carte","ATM","Depositi","Inflazione","Δ Tasso","PIL"),cap4_fmt(t(sapply(cap4_d[c(cap4_y,cap4_z)][cap4_d$year>=2004,],function(x)c(mean(x),median(x),min(x),max(x))))))),
   titolo = "Statistiche descrittive delle variabili trasformate (2004–2025).",
   nota = "Fonte: elaborazione propria sui dati del panel. N = 264 per ciascuna variabile. Endogene: 100 × differenza logaritmica; inflazione e PIL: %; Δ tasso: punti percentuali.",
   allinea = "lrrrr"
@@ -192,13 +260,7 @@ Una volta definita la struttura del modello PVAR(1), si procede all’analisi de
 
 ```{r cap4-coefficienti, echo=FALSE, results="asis"}
 cap4_tabella(
-  dati = "Regressore (t−1)|Carte|ATM|Depositi
-Carte|0,459984|0,036830|0,090525
-ATM|−0,051288|−0,180095|−0,055215
-Depositi|0,070602|−0,056493|0,140034
-Inflazione|−1,521046|1,299940|−0,246937
-Δ Tasso|−0,987187|−8,786789|3,710055
-PIL|−0,068337|−0,055781|0,178629",
+  dati = cap4_pipe(c("Regressore (t−1)","Carte","ATM","Depositi"),cbind(c("Carte","ATM","Depositi","Inflazione","Δ Tasso","PIL"),cap4_fmt(cap4_models[[1]]$b,6))),
   titolo = "Coefficienti del PVAR(1) a effetti fissi di Paese e anno.",
   nota = "Fonte: elaborazione propria su 252 osservazioni del periodo 2005–2025. Le colonne indicano le variabili dipendenti. Le prime tre righe corrispondono alla matrice A₁ e le successive alla matrice B, entrambe trasposte.",
   allinea = "lrrr"
@@ -260,23 +322,23 @@ Le correlazioni contemporanee tra le innovazioni delle carte e dei prelievi sono
 
 Queste correlazioni sono importanti per leggere la Figura \@ref(fig:cap4-girf). Nell’anno dell’innovazione, indicato con zero sull’asse orizzontale, la risposta dei depositi riflette la covarianza contemporanea dei residui. Negli anni successivi entra in gioco anche la propagazione attraverso le altre equazioni. Mantenendo invariato il percorso dei controlli e degli effetti fissi, le curve descrivono l’associazione stimata dal modello. Non identificano la conseguenza causale di un aumento imposto dall’esterno nell’uso delle carte o nei prelievi.
 
-```{r cap4-girf, echo=FALSE, fig.align="center", out.width="100%", fig.cap="Risposte generalizzate dei depositi agli shock di carte e ATM. Bande bootstrap puntuali al 95 per cento. Fonte: elaborazione propria sui dati del panel."}
-knitr::include_graphics("figure/cap4/girf.png")
+```{r cap4-girf, echo=FALSE, fig.align="center", out.width="100%", fig.width=9, fig.height=4.5, fig.cap="Risposte generalizzate dei depositi agli shock di carte e ATM. Bande bootstrap puntuali al 95 per cento. Fonte: elaborazione propria sui dati del panel."}
+cap4_plot_irf(FALSE)
 ```
 
 A seguito di un’innovazione positiva delle carte, la risposta contemporanea dei depositi reali è prossima allo zero, mentre dopo un anno raggiunge 0,405 punti logaritmici nella configurazione completa e 0,166 punti in quella alternativa. Dopo due anni le risposte sono rispettivamente 0,332 e 0,222. La dinamica stimata è compatibile con un temporaneo rafforzamento della crescita della liquidità bancaria man mano che aumenta l’utilizzo delle carte. La minore ampiezza della risposta nei primi due anni dopo l’esclusione delle due osservazioni spagnole conferma tuttavia che l’intensità della risposta è sensibile al campione.
 
 L’innovazione relativa ai prelievi presenta una configurazione differente. La risposta contemporanea dei depositi risulta positiva in entrambi i modelli, mentre diventa negativa dopo un anno, pari a $-0{,}474$ punti nel modello completo e $-0{,}289$ in quello alternativo. La risposta iniziale può riflettere la correlazione contemporanea tra le innovazioni. Una maggiore esigenza di liquidità potrebbe accompagnarsi sia a un aumento delle disponibilità bancarie sia a un maggiore ricorso al contante, seguito da un ridimensionamento delle prime. Il PVAR in forma ridotta non identifica separatamente questi passaggi. Negli anni successivi la risposta tende rapidamente a esaurirsi.
 
-Per stabilire quanto siano precise queste indicazioni, occorre considerare anche l’ampiezza delle aree colorate intorno alle curve. Un anno dopo l’innovazione nelle carte, per esempio, nel campione completo l’intervallo al 95% si estende da $-0{,}503$ a 0,855 punti. I dati sono quindi compatibili sia con un rallentamento sia con un’accelerazione della crescita dei depositi. Le bande puntuali bootstrap al 95%, ottenute da 1.999 repliche per configurazione, comprendono lo zero a ogni orizzonte per entrambe le innovazioni transattive. Il segno positivo della risposta ritardata alle carte e quello negativo della risposta ai prelievi rappresentano dunque profili stimati, non evidenze conclusive di effetti diversi da zero. Neppure la significatività di un singolo coefficiente incrociato garantisce la significatività della risposta dinamica complessiva, che dipende dall’intero sistema e dalla covarianza delle innovazioni.
+Per stabilire quanto siano precise queste indicazioni, occorre considerare anche l’ampiezza delle aree colorate intorno alle curve. Un anno dopo l’innovazione nelle carte, per esempio, nel campione completo l’intervallo al 95% si estende da `r cap4_fmt(cap4_bands[[1]]$irf[1,2,1])` a `r cap4_fmt(cap4_bands[[1]]$irf[2,2,1])` punti. I dati sono quindi compatibili sia con un rallentamento sia con un’accelerazione della crescita dei depositi. Le bande puntuali bootstrap al 95% sono ottenute da 1.999 repliche per configurazione, ricampionando interi Paesi con reinserimento. La presenza dello zero nelle bande permette di valutare l’incertezza delle risposte a ciascun orizzonte. Il segno positivo della risposta ritardata alle carte e quello negativo della risposta ai prelievi rappresentano dunque profili stimati, non evidenze conclusive di effetti diversi da zero. Neppure la significatività di un singolo coefficiente incrociato garantisce la significatività della risposta dinamica complessiva, che dipende dall’intero sistema e dalla covarianza delle innovazioni.
 
 Resta da capire che cosa accada alla somma detenuta sul conto quando la crescita torna al ritmo precedente. Se per un anno i depositi aumentano più del previsto e negli anni seguenti riprendono a crescere al ritmo abituale, la differenza accumulata nel primo anno può persistere. Una variazione di segno opposto può invece compensarla. Poiché il modello è stimato sulle variazioni logaritmiche, sommando le risposte dall’anno iniziale fino a ciascun orizzonte si ricava lo scostamento del livello dei depositi dal percorso di riferimento. La Figura \@ref(fig:cap4-cumulate) presenta questa seconda lettura delle stesse dinamiche.
 
-```{r cap4-cumulate, echo=FALSE, fig.align="center", out.width="100%", fig.cap="Risposte cumulate dei depositi agli shock di carte e ATM. Bande bootstrap puntuali al 95 per cento. Fonte: elaborazione propria sui dati del panel."}
-knitr::include_graphics("figure/cap4/cumulate.png")
+```{r cap4-cumulate, echo=FALSE, fig.align="center", out.width="100%", fig.width=9, fig.height=4.5, fig.cap="Risposte cumulate dei depositi agli shock di carte e ATM. Bande bootstrap puntuali al 95 per cento. Fonte: elaborazione propria sui dati del panel."}
+cap4_plot_irf(TRUE)
 ```
 
-Nel campione completo, l’innovazione delle carte è associata a una risposta cumulata dei depositi di 0,995 dopo dieci anni, che per un ordine di grandezza contenuto approssima una differenza di circa l’1% nel livello. La stima scende a 0,651 nella configurazione alternativa. Gli intervalli al 95% sono rispettivamente $[-1{,}389\,;\,2{,}152]$ e $[-1{,}377\,;\,1{,}420]$. Non è quindi possibile stabilire neppure il segno della variazione cumulata con sufficiente precisione. Per gli ATM, le risposte cumulate risultano pari a 0,015 e 0,288, anch’esse in entrambi i casi associate a intervalli comprendenti lo zero.
+Nel campione completo, l’innovazione delle carte è associata a una risposta cumulata dei depositi di 0,995 dopo dieci anni, che per un ordine di grandezza contenuto approssima una differenza di circa l’1% nel livello. La stima scende a 0,651 nella configurazione alternativa. Gli intervalli al 95% sono rispettivamente [`r cap4_fmt(cap4_bands[[1]]$cum[1,11,1])`; `r cap4_fmt(cap4_bands[[1]]$cum[2,11,1])`] e [`r cap4_fmt(cap4_bands[[2]]$cum[1,11,1])`; `r cap4_fmt(cap4_bands[[2]]$cum[2,11,1])`]. Gli intervalli consentono di valutare la precisione del segno della variazione cumulata. Per gli ATM, le risposte cumulate risultano pari a 0,015 e 0,288, con intervalli riportati nella figura.
 
 Il caso dei prelievi chiarisce perché sia utile considerare l’intero percorso. Il segno ritardato negativo dei prelievi non si traduce necessariamente in una contrazione permanente dei depositi. La fase di risposta negativa può essere compensata, almeno in parte, dalla risposta contemporanea e dalla successiva propagazione attraverso il sistema. Le grandezze cumulate forniscono così un’interpretazione più completa rispetto alla considerazione di una sola equazione. Rappresentano sempre una dinamica condizionata del modello ridotto, e non la stima di un effetto causale o di una relazione di cointegrazione.
 
@@ -288,9 +350,7 @@ Le innovazioni delle tre equazioni possono essere correlate. Le quote vengono qu
 
 ```{r cap4-gfevd, echo=FALSE, results="asis"}
 cap4_tabella(
-  dati = "Campione|Carte|ATM|Dep. proprie|Carte + ATM
-Completo|0,41|0,51|99,08|0,92
-Senza ES 05–06|0,32|1,18|98,50|1,50",
+  dati = cap4_pipe(c("Campione","Carte","ATM","Dep. proprie","Carte + ATM"),cbind(names(cap4_models),t(sapply(cap4_q,function(q)cap4_fmt(c(q[10,],sum(q[10,1:2])),2))))),
   titolo = "Scomposizione generalizzata della varianza dell’errore di previsione dei depositi a dieci anni (%).",
   nota = "Fonte: elaborazione propria sui dati del panel. Valori normalizzati e arrotondati.",
   allinea = "lrrrr"
@@ -300,7 +360,8 @@ Senza ES 05–06|0,32|1,18|98,50|1,50",
 La Figura \@ref(fig:cap4-contributi) permette di vedere quando si forma la differenza tra le due stime principali. Nel campione completo la quota congiunta di carte e prelievi sale dallo 0,22% a un anno allo 0,88% a tre anni. Nella stima alternativa parte dall’1,09% e raggiunge l’1,42% al terzo anno. In entrambi i casi gran parte del contributo stimato a dieci anni è già visibile entro i primi tre.
 
 ```{r cap4-contributi, echo=FALSE, fig.align="center", out.width="100%", fig.cap="Contributo complessivo delle innovazioni di carte e ATM alla GFEVD dei depositi. Fonte: elaborazione propria sui dati del panel."}
-knitr::include_graphics("figure/cap4/contributi.png")
+matplot(1:10,sapply(cap4_q,function(q)rowSums(q[,1:2,drop=FALSE])),type="b",pch=1:2,lty=1:2,lwd=2,col=cap4_cols,xlab="Orizzonte (anni)",ylab="Quota congiunta (%)",ylim=c(0,max(sapply(cap4_q,function(q)rowSums(q[,1:2,drop=FALSE])))*1.15))
+legend("bottomright",names(cap4_models),col=cap4_cols,lty=1:2,pch=1:2,bty="n")
 ```
 
 A dieci anni le innovazioni delle carte rappresentano il 93,85% della varianza normalizzata dell’errore di previsione delle carte stesse, mentre quelle dei prelievi rappresentano il 93,33% della corrispondente varianza per gli ATM. I due strumenti presentano quindi una certa interazione, ma le rispettive innovazioni proprie mantengono il peso predominante.
