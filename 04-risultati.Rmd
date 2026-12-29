@@ -1,0 +1,543 @@
+# Presentazione dei risultati, interpretazione e confronto con la letteratura esistente {#risultati}
+
+```{r cap4-setup, include=FALSE}
+# Risultati già stimati. Leggere tutte le colonne come testo preserva
+# virgole decimali, zeri finali, limiti dei p-value e trattini del Word.
+cap4_tabella <- function(dati, titolo, nota, allinea) {
+  x <- utils::read.table(text = dati, sep = "|", header = TRUE,
+                         colClasses = "character", check.names = FALSE,
+                         quote = "", comment.char = "", strip.white = TRUE)
+  stopifnot(nchar(allinea) == ncol(x))
+  a <- strsplit(allinea, "", fixed = TRUE)[[1]]
+  if (!knitr::is_latex_output()) {
+    k <- knitr::kable(x, format = "pipe", align = a, caption = titolo,
+                      row.names = FALSE)
+    return(knitr::asis_output(paste0("\n\n", paste(k, collapse = "\n"),
+                                     "\n\n*", nota, "*\n\n")))
+  }
+  # La tabella e la fonte condividono lo stesso ambiente flottante.
+  # In PDF la larghezza viene ridotta solo se la tabella supera i margini.
+  tex <- function(s) {
+    s <- gsub("−", "$-$", s, fixed = TRUE)
+    s <- gsub("<", "$<$", s, fixed = TRUE)
+    s <- gsub("Δ", "$\\Delta$", s, fixed = TRUE)
+    s <- gsub("A₁", "$A_1$", s, fixed = TRUE)
+    s <- gsub("× 10⁻¹⁶", "$\\times 10^{-16}$", s, fixed = TRUE)
+    s <- gsub("×", "$\\times$", s, fixed = TRUE)
+    s <- gsub("%", "\\%", s, fixed = TRUE)
+    s <- gsub("€/cap.", "EUR/cap.", s, fixed = TRUE)
+    s
+  }
+  x[] <- lapply(x, tex)
+  names(x) <- tex(names(x))
+  k <- knitr::kable(x, format = "latex", caption = tex(titolo),
+                    align = a, row.names = FALSE, escape = FALSE,
+                    position = "htbp", booktabs = FALSE)
+  z <- paste(k, collapse = "\n")
+  z <- sub("\\begin{tabular}",
+           paste0("\\small\\setlength{\\tabcolsep}{4pt}\n",
+                  "\\setbox0=\\hbox{\\begin{tabular}"), z, fixed = TRUE)
+  z <- sub("\\end{tabular}",
+           paste0("\\end{tabular}}\n",
+                  "\\leavevmode\\ifdim\\wd0>\\linewidth\\resizebox{\\linewidth}{!}{\\box0}",
+                  "\\else\\box0\\fi\\par\\smallskip\n",
+                  "\\begin{minipage}{\\linewidth}\\footnotesize\\itshape ",
+                  tex(nota), "\\end{minipage}"), z, fixed = TRUE)
+  knitr::asis_output(paste0("\n\n", z, "\n\n"))
+}
+```
+
+La diffusione dei pagamenti elettronici ha cambiato il modo in cui le famiglie utilizzano il denaro disponibile sul conto. Una carta di debito permette di pagare direttamente presso l’esercente, evitando di procurarsi in anticipo il contante necessario. È meno immediato stabilire se questa possibilità induca le famiglie a modificare anche la somma che scelgono di tenere in banca. È da qui che nasce la domanda di ricerca, particolarmente rilevante nel dibattito sull’euro digitale. In che misura il cambiamento delle abitudini di pagamento si accompagna a una diversa allocazione della liquidità?
+
+Nei dodici Paesi dell’area euro esaminati, l’uso delle carte e il valore reale dei depositi overnight delle famiglie sono entrambi aumentati tra il 2003 e il 2025. Il legame appare tuttavia più debole quando si osserva la successione delle variazioni annuali. Una volta tenuto conto delle caratteristiche di ciascuna economia e degli andamenti comuni ai diversi Paesi, sapere che in un anno i pagamenti con carta sono cresciuti più rapidamente offre indicazioni limitate sulla crescita dei depositi nell’anno successivo. La differenza fra queste due letture dei dati è il punto di partenza dell’analisi.
+
+Le due ipotesi formulate nel Capitolo 1 consentono di approfondire il problema da prospettive complementari. La prima (H1) riguarda le relazioni dinamiche tra pagamenti con carta, prelievi agli sportelli automatici e depositi. La seconda (H2) considera quanto si guadagni, nella descrizione di queste dinamiche, conoscendo anche l’inflazione, la remunerazione dei depositi e la crescita dell’economia. Il confronto con la letteratura sulla domanda di moneta aiuta poi a interpretare i risultati e a chiarire quali indicazioni se ne possano trarre per l’euro digitale.
+
+## Dal cambiamento dei pagamenti alla domanda di liquidità {#cap4-liquidita}
+
+Come mostra la Tabella \@ref(tab:cap4-indicatori), nel periodo comune 2003–2025 la media aritmetica delle operazioni annuali con carta pro capite nei dodici Paesi cresce da 48,32 a 354,29, registrando un incremento del 633,24%. Nel medesimo arco temporale i prelievi ATM pro capite diminuiscono in media da 23,87 a 13,90, pari a una contrazione del 41,75%. Le consistenze reali dei depositi overnight per residente aumentano invece da circa 7.182 a 12.329 euro, corrispondenti a una crescita del 71,66%. Le medie attribuiscono a ciascuna economia lo stesso peso e non rappresentano l’aggregato ponderato dell’intera area euro.
+
+La serie dei depositi comprende le famiglie e le istituzioni senza scopo di lucro al loro servizio. Il Paese identifica il luogo di segnalazione della banca, mentre le controparti possono risiedere in altri Paesi dell’area euro. Il rapporto con la popolazione nazionale serve quindi a confrontare economie di dimensioni diverse. Nei centri finanziari internazionali, in particolare, il valore pro capite può discostarsi dal saldo medio effettivamente detenuto dai residenti. Per confrontare le tre traiettorie, espresse in unità di misura diverse, nella Figura \@ref(fig:cap4-andamenti) si pone pari a 100 la media di ciascun indicatore nel 2003.
+
+```{r cap4-andamenti, echo=FALSE, fig.align="center", out.width="100%", fig.cap="Evoluzione delle medie nazionali dei tre indicatori (2003 = 100). Medie non ponderate dei dodici Paesi. Fonte: elaborazione propria sui dati del panel."}
+knitr::include_graphics("figure/cap4/andamenti.png")
+```
+
+La distanza che si apre nel grafico tra la curva delle carte e quella dei depositi riflette anche la diversa natura delle due misure. La prima registra quante volte si utilizza uno strumento nel corso di un anno. La seconda misura quanta liquidità si detiene in una particolare forma. L’espansione delle operazioni elettroniche può derivare dalla sostituzione di pagamenti precedentemente eseguiti in contante, da un aumento del numero complessivo di operazioni o dalla diffusione di contesti di acquisto nei quali la carta rappresenta uno strumento particolarmente conveniente. La crescita o la contrazione dei depositi dipende invece sia dalle esigenze transattive sia dall’accumulazione del risparmio, dalle scelte di portafoglio e dalle variazioni del potere d’acquisto. Le tre serie osservate misurano quindi fenomeni collegati, ma non coincidenti.
+
+Per capire quanto possano divergere le due decisioni è utile soffermarsi sugli anni in cui è cambiato il contesto economico. Nel 2009, a fronte di una contrazione media del PIL reale del 4,19%, i depositi reali registrano un aumento da circa 6.906 a 9.414 euro per residente rispetto all’anno precedente. Il risultato è compatibile con un accresciuto rilievo della liquidità nelle fasi di incertezza, senza consentire di distinguere l’accumulazione precauzionale da altre riallocazioni di portafoglio.
+
+Durante la pandemia, tra 2019 e 2020, le operazioni con carta mostrano una sostanziale stabilità nella media del campione, mentre i prelievi diminuiscono da 22,39 a 16,48 e i depositi aumentano da 13.718 a 15.439 euro reali per residente. La riduzione dei prelievi si accompagna quindi a un’accumulazione di saldi bancari. Tale configurazione è compatibile con il contemporaneo cambiamento delle modalità di acquisto, la contrazione dell’attività economica e l’accumulo di risparmio. Le serie annuali non permettono di attribuire quantitativamente l’aumento dei depositi a una singola determinante.
+
+Negli anni successivi il quadro si modifica. Tra 2021 e 2023 le carte continuano a crescere, passando da 220,63 a 293,82 operazioni pro capite, mentre i depositi reali scendono da circa 16.406 a 12.312 euro. La concomitante accelerazione dell’inflazione, pari in media all’8,58% nel 2022, è rilevante perché l’indicatore monetario è espresso in termini reali. Una riduzione del valore reale dei depositi può verificarsi anche a consistenze nominali crescenti, se queste aumentano meno dei prezzi. Il confronto tra le due fasi mostra dunque quanto sarebbe fuorviante attribuire l’evoluzione dei depositi alla sola diffusione dei pagamenti digitali.
+
+Le differenze fra economie aiutano a capire perché anche la relazione apparentemente più intuitiva, quella fra la diffusione delle carte e il ricorso al contante, richieda cautela. Nel Capitolo 3 la Finlandia e l’Irlanda presentano forti contrazioni dei prelievi tra 2003 e 2025, mentre Italia e Austria mostrano incrementi tra gli estremi temporali, pur in presenza di una forte crescita delle carte. L’andamento della media comune non coincide con quello di ciascuna economia e non giustifica, da solo, l’ipotesi di un processo uniforme di sostituzione.
+
+```{r cap4-indicatori, echo=FALSE, results="asis"}
+cap4_tabella(
+  dati = "Anno|Carte pro cap.|ATM pro cap.|Dep. reali €/cap.|Inflaz. %|PIL %
+2003|48,32|23,87|7182,10|2,38|1,52
+2008|75,37|25,49|6906,35|3,45|0,13
+2009|77,24|25,34|9413,97|0,22|−4,19
+2019|193,77|22,39|13717,80|1,18|2,18
+2020|193,53|16,48|15439,23|0,15|−4,95
+2021|220,63|15,43|16406,41|2,38|7,07
+2022|262,70|15,08|14832,72|8,58|4,22
+2023|293,82|15,21|12311,82|4,75|0,42
+2025|354,29|13,90|12329,04|2,38|1,80",
+  titolo = "Evoluzione degli indicatori in alcuni anni significativi.",
+  nota = "Fonte: elaborazione propria sui dati del panel. Medie nazionali non ponderate, 12 Paesi.",
+  allinea = "lrrrrr"
+)
+```
+
+### Dagli andamenti comuni alle variazioni annuali {#cap4-comuni}
+
+Una parte del legame tra le serie si comprende osservando come cambiano le correlazioni del Capitolo 3 quando si tiene conto degli andamenti comuni. La correlazione within tra carte e depositi in livello è pari a 0,516. Dopo la rimozione congiunta delle componenti medie nazionali e annuali essa scende a 0,174. Analogamente, quella tra carte e prelievi passa da $-0{,}608$ a $-0{,}366$. Una parte importante dell’associazione osservata è quindi collegata agli andamenti comuni nel tempo. Questi risultati motivano l’impiego di un modello che tenga conto sia della dimensione longitudinale sia delle differenze tra economie.
+
+Il confronto si basa sulle 276 osservazioni complete del periodo 2003–2025, pari a 23 anni consecutivi per ciascuna delle dodici economie. I valori sempre positivi delle tre variabili principali permettono di utilizzare i logaritmi naturali. I controlli macroeconomici, che possono assumere anche valori negativi, mantengono inizialmente la loro unità di misura. Su queste serie si può verificare se i Paesi tendano a muoversi insieme anche da un anno all’altro, una volta considerate le variazioni anziché i livelli.
+
+```{r cap4-dipendenza, echo=FALSE, results="asis"}
+cap4_tabella(
+  dati = "Variabile|CD livelli|CD differenze
+Carte (log)|37,984|11,283
+Prelievi ATM (log)|15,475|14,647
+Depositi (log)|29,189|23,536
+Inflazione|32,442|31,157
+Tasso overnight|34,620|30,084
+Crescita del PIL|26,045|27,849",
+  titolo = "Dipendenza trasversale: test CD di Pesaran.",
+  nota = "Fonte: elaborazione propria sui dati del panel. Tutti i p-value < 2,2 × 10⁻¹⁶. Livelli: 2003–2025; differenze: 2004–2025.",
+  allinea = "lrr"
+)
+```
+
+Come emerge dalla Tabella \@ref(tab:cap4-dipendenza), il test di dipendenza trasversale di @pesaran2004 respinge l’ipotesi di indipendenza tra economie per tutte e sei le variabili, sia in livello sia in prima differenza. Anche dopo la trasformazione rimane dunque una componente di movimento comune. La statistica segnala questa dipendenza senza indicare quanto sia rilevante economicamente ciascuno shock o da quale Paese abbia avuto origine.
+
+Il 2020 offre un esempio del problema che ne deriva. Se in molte economie diminuiscono i prelievi e aumentano i depositi, la relazione tra le due serie può riflettere la risposta di entrambe alle circostanze eccezionali di quell’anno. Per isolare la parte del fenomeno che varia da Paese a Paese, il modello tiene conto sia delle differenze persistenti tra economie sia degli eventi che le interessano contemporaneamente.
+
+### La scelta delle variabili e dell’orizzonte temporale del PVAR {#cap4-specificazione}
+
+Alla luce di queste evidenze, il modello mette in relazione la crescita annua dei pagamenti con carta, dei prelievi ATM e dei depositi reali. Indicando con $C$, $W$ e $D$ le rispettive grandezze pro capite, per il Paese $i$ nell’anno $t$ si ottiene il vettore delle variabili endogene riportato nell’equazione \@ref(eq:cap4-endogene).
+
+\begin{equation}
+\mathbf{y}_{it} = \bigl[100\,\Delta\ln C_{it},\;100\,\Delta\ln W_{it},\;100\,\Delta\ln D_{it}\bigr]^{\prime}
+(\#eq:cap4-endogene)
+\end{equation}
+
+La differenza tra il logaritmo del valore corrente e quello dell’anno precedente, moltiplicata per cento, approssima la variazione percentuale ordinaria quando il cambiamento è contenuto. Per movimenti ampi le due misure possono invece divergere sensibilmente. Nel caso dei depositi spagnoli del 2005, per esempio, la variazione logaritmica sulla scala utilizzata è pari a 108,22 e corrisponde a un aumento ordinario del 195,12%. Per conservare un’interpretazione economica immediata dei coefficienti si mantiene la stessa scala per le tre grandezze, senza ulteriori standardizzazioni.
+
+Per distinguere le variazioni legate alle abitudini di pagamento da quelle associate alle condizioni economiche, si affianca alle tre variabili il vettore dei controlli dell’equazione \@ref(eq:cap4-controlli). I simboli $\pi$, $r$ e $g$ indicano rispettivamente l’inflazione, il tasso sui depositi overnight e il tasso di crescita reale del PIL.
+
+\begin{equation}
+\mathbf{x}_{it} = \bigl[\pi_{it},\;\Delta r_{it},\;g_{it}\bigr]^{\prime}
+(\#eq:cap4-controlli)
+\end{equation}
+
+Per la remunerazione interessa di quanto sia cambiato il tasso nell’ultimo anno. Il passaggio dallo 0,25% allo 0,50% equivale, per esempio, a un aumento di 0,25 punti percentuali. L’inflazione e la crescita del PIL reale misurano già variazioni annuali dei prezzi e dell’attività economica e mantengono la loro unità originaria. Nella stima tutti e tre i controlli entrano con un ritardo annuale. Si valuta così l’informazione contenuta nei valori già osservati, evitando di attribuire una direzione causale alle relazioni contemporanee.
+
+La prima differenza riduce il campione da 276 a 264 osservazioni (2004–2025). Il 2003 fornisce il livello iniziale necessario per calcolare la prima variazione disponibile. La Tabella \@ref(tab:cap4-trasformazioni) descrive le variabili nella forma in cui entrano nel modello, prima di applicare i ritardi.
+
+```{r cap4-trasformazioni, echo=FALSE, results="asis"}
+cap4_tabella(
+  dati = "Variabile|Media|Mediana|Minimo|Massimo
+Carte|9,671|8,512|−12,408|74,398
+ATM|−2,241|−1,273|−68,999|92,859
+Depositi|3,266|4,010|−26,548|108,221
+Inflazione|2,131|1,950|−1,700|11,600
+Δ Tasso|−0,023|−0,011|−1,708|1,058
+PIL|1,569|1,700|−10,900|24,600",
+  titolo = "Statistiche descrittive delle variabili trasformate (2004–2025).",
+  nota = "Fonte: elaborazione propria sui dati del panel. N = 264 per ciascuna variabile. Endogene: 100 × differenza logaritmica; inflazione e PIL: %; Δ tasso: punti percentuali.",
+  allinea = "lrrrr"
+)
+```
+
+Emergono tre dinamiche distinte. I pagamenti con carta presentano una crescita logaritmica media pari a 9,67, mentre i prelievi registrano una variazione media negativa ($-2{,}24$). I depositi mostrano una crescita logaritmica media positiva, pari a 3,27, ma un valore massimo di 108,22, riconducibile alla Spagna nel 2005. La dispersione dei prelievi, compresa tra $-69{,}00$ e 92,86 punti logaritmici, riflette l’elevata variabilità annuale di alcune serie nazionali. La stima di partenza conserva anche questi valori estremi. Il confronto con stime alternative, a parità di trasformazioni, permette di valutarne l’influenza.
+
+Resta da scegliere quanta storia passata utilizzare per descrivere l’anno corrente. Un modello con un solo ritardo utilizza la crescita registrata l’anno precedente. Con due o tre ritardi si recuperano informazioni più lontane nel tempo, al costo di nove coefficienti aggiuntivi per ogni anno incluso, tre per ciascuna equazione.
+
+Perché il confronto dipenda esclusivamente dal numero di ritardi, i tre modelli vengono stimati sulle stesse 228 osservazioni del 2007–2025, con gli stessi effetti fissi di Paese e anno e un ritardo dei controlli. I criteri AIC, BIC e HQIC della Tabella \@ref(tab:cap4-ritardi) valutano se il miglioramento ottenuto aggiungendo ritardi giustifichi i parametri in più. La log-verosimiglianza gaussiana del sistema è calcolata dalla matrice di covarianza dei residui.
+
+```{r cap4-ritardi, echo=FALSE, results="asis"}
+cap4_tabella(
+  dati = "Ritardi|Parametri|LogLik|AIC|BIC|HQIC
+1|114|−2314,474|4856,948|5247,894|5014,683
+2|123|−2310,696|4867,393|5289,202|5037,580
+3|132|−2300,803|4865,605|5318,279|5048,245",
+  titolo = "Criteri informativi per la scelta dell’ordine autoregressivo.",
+  nota = "Fonte: elaborazione propria sui dati del panel. Campione comune: 228 osservazioni (2007–2025); i parametri includono i sei elementi distinti della covarianza residua.",
+  allinea = "lrrrrr"
+)
+```
+
+Tutti e tre i criteri raggiungono il minimo in corrispondenza di un ritardo. I dati dei due anni più lontani migliorano quindi troppo poco l’adattamento per giustificare la maggiore complessità. Una volta scelto il PVAR(1), si possono recuperare anche il 2005 e il 2006. La variazione del 2004, calcolata rispetto al 2003, fornisce infatti il primo valore ritardato utilizzabile per il 2005. Si ottengono così 21 anni di stima per ciascuno dei dodici Paesi, per un totale di 252 osservazioni.
+
+L’equazione \@ref(eq:cap4-pvar) rappresenta in forma compatta il sistema che descrive la crescita dei pagamenti con carta, dei prelievi e dei depositi.
+
+\begin{equation}
+\mathbf{y}_{it} = \boldsymbol{\alpha}_i + \boldsymbol{\lambda}_t + A_1\mathbf{y}_{i,t-1} + B\mathbf{x}_{i,t-1} + \mathbf{u}_{it}
+(\#eq:cap4-pvar)
+\end{equation}
+
+La matrice $A_1$ raccoglie i coefficienti che legano la crescita corrente di ciascuna delle tre variabili alla propria crescita passata e a quella delle altre due. La matrice $B$ descrive il contributo dei controlli macroeconomici dell’anno precedente. I vettori $\boldsymbol{\alpha}_i$ e $\boldsymbol{\lambda}_t$ rappresentano gli effetti fissi nazionali e annuali, distinti per equazione. Il vettore $\mathbf{u}_{it}$ comprende le innovazioni in forma ridotta, ossia le variazioni inattese rispetto a quanto indicato dal modello. Le innovazioni delle tre equazioni possono essere correlate nello stesso anno.
+
+Con dodici Paesi e 21 anni di stima, un ampio insieme di strumenti interni rischia di rendere poco informativi i test di specificazione del metodo generalizzato dei momenti (GMM) discusso nel Capitolo 2 [@arellano1991; @abrigo2016; @roodman2009]. Si adotta come riferimento lo stimatore a effetti fissi (FE).
+
+La possibile distorsione dei coefficienti dinamici [@nickell1981] viene valutata attraverso lo *split-panel jackknife* (SPJ) [@dhaene2015] e un confronto con il GMM in differenze a strumenti limitati.
+
+## Risultati sulle interdipendenze tra pagamenti e depositi {#cap4-stime}
+
+Una volta definita la struttura del modello PVAR(1), si procede all’analisi dei coefficienti stimati, con l’obiettivo di comprendere le relazioni dinamiche tra i pagamenti con carta, i prelievi ATM e i depositi overnight reali. La Tabella \@ref(tab:cap4-coefficienti) riporta i risultati delle tre equazioni del modello, rappresentate rispettivamente nelle colonne, mentre nelle righe sono riportate le variabili esplicative ritardate di un anno. I coefficienti sulla diagonale delle prime tre righe consentono di valutare la persistenza temporale delle singole variabili, mentre quelli al di fuori della diagonale permettono di esaminare le interdipendenze tra le diverse grandezze. Le ultime tre righe descrivono invece il contributo delle condizioni macroeconomiche alla loro evoluzione. A partire da tali risultati è possibile approfondire la direzione e l’intensità delle relazioni stimate, valutandone successivamente la significatività statistica e il significato economico.
+
+```{r cap4-coefficienti, echo=FALSE, results="asis"}
+cap4_tabella(
+  dati = "Regressore (t−1)|Carte|ATM|Depositi
+Carte|0,459984|0,036830|0,090525
+ATM|−0,051288|−0,180095|−0,055215
+Depositi|0,070602|−0,056493|0,140034
+Inflazione|−1,521046|1,299940|−0,246937
+Δ Tasso|−0,987187|−8,786789|3,710055
+PIL|−0,068337|−0,055781|0,178629",
+  titolo = "Coefficienti del PVAR(1) a effetti fissi di Paese e anno.",
+  nota = "Fonte: elaborazione propria su 252 osservazioni del periodo 2005–2025. Le colonne indicano le variabili dipendenti. Le prime tre righe corrispondono alla matrice A₁ e le successive alla matrice B, entrambe trasposte.",
+  allinea = "lrrr"
+)
+```
+
+La persistenza emerge con maggiore chiarezza per i pagamenti con carta. Il coefficiente pari a 0,460 indica che, a parità delle altre variabili e degli effetti fissi, a un incremento di un punto della crescita logaritmica delle carte nell’anno precedente si associa un aumento di circa 0,46 punti della crescita nell’anno successivo. Il p-value robusto per Paese è pari a 0,0028 nel campione completo. Risultati GMM e SPJ restituiscono anch’essi una persistenza positiva. Il fenomeno appare quindi più regolare delle relazioni incrociate tra i diversi strumenti.
+
+La gradualità con cui le nuove tecnologie entrano nelle abitudini di acquisto offre una possibile spiegazione. L’incremento dell’uso delle carte può accompagnarsi a una maggiore familiarità degli utenti e a un ampliamento delle possibilità di pagamento. Le dinamiche di accettazione presso gli esercenti e di consolidamento delle abitudini individuali possono creare un processo di adozione che si protrae oltre l’anno iniziale. Il modello non misura direttamente tali meccanismi, ma il segno positivo delle stime è compatibile con una dinamica di questo tipo.
+
+Per i prelievi ATM emerge invece un coefficiente autoregressivo negativo, pari a $-0{,}180$. La stima suggerisce una parziale inversione delle oscillazioni annuali, ma il p-value robusto pari a 0,0754 non permette di affermare che il coefficiente sia diverso da zero al livello del 5%. La variabilità del ricorso agli ATM viene quindi interpretata con cautela anche in considerazione dei cambiamenti nel perimetro di rilevazione.
+
+Le tendenze opposte osservate per carte e prelievi nell’arco di vent’anni potrebbero far pensare che la crescita del primo strumento anticipi una riduzione del secondo. Le stime annuali restituiscono un quadro più articolato. Il coefficiente dei prelievi ritardati nell’equazione delle carte è negativo ($-0{,}051$), mentre quello delle carte ritardate nell’equazione ATM è positivo (0,037). Nessuna delle due relazioni risulta individualmente significativa dopo la correzione per i confronti multipli. I risultati non confermano quindi una sostituzione sistematica e bidirezionale tra i due strumenti nel breve periodo, sebbene le tendenze di lungo periodo risultino generalmente opposte.
+
+Per comprendere questo risultato occorre ricordare che gli ATM misurano la frequenza con cui ci si procura il contante. Il numero di pagamenti in banconote, l’importo medio dei prelievi e la disponibilità di contante già detenuta possono evolvere diversamente. Una famiglia potrebbe utilizzare maggiormente la carta e ridurre il numero di prelievi senza modificare nella medesima misura l’importo complessivamente prelevato. Allo stesso modo, un’espansione dei consumi può accompagnarsi a un aumento di entrambi gli strumenti. La relazione economica tra i due indicatori deve tenere conto di questi diversi margini di aggiustamento.
+
+### La crescita dei depositi e il peso della riclassificazione spagnola {#cap4-spagna}
+
+L’analisi si concentra ora sull’equazione dei depositi overnight, con l’obiettivo di comprendere in quale misura le variazioni nelle abitudini di pagamento e nelle condizioni macroeconomiche contribuiscano a spiegare l’evoluzione della liquidità bancaria delle famiglie. A tale scopo, la Tabella \@ref(tab:cap4-depositi) riprende i coefficienti dell’ultima colonna della Tabella \@ref(tab:cap4-coefficienti), riportandone anche la significatività statistica. Per verificare la solidità dei risultati, il modello viene stimato nuovamente escludendo le osservazioni relative alla Spagna nel 2005 e nel 2006, interessate direttamente e indirettamente dalla riclassificazione statistica dei depositi avvenuta nel 2005. Il confronto tra le due stime consente di valutare quanto tale discontinuità incida sul segno, sull’intensità e sulla significatività delle relazioni economiche individuate.
+
+```{r cap4-depositi, echo=FALSE, results="asis"}
+cap4_tabella(
+  dati = "Regressore L1|Stima orig.|p orig.|Holm orig.|Stima senza ES|p senza ES|Holm senza ES
+Carte|0,0905|0,0712|0,3562|0,0515|0,0864|0,4320
+ATM|−0,0552|0,0250|0,1501|−0,0467|0,0065|0,0392
+Depositi|0,1400|0,2253|—|0,3612|0,00087|—
+Inflazione|−0,2469|0,8161|1,0000|−0,5805|0,4589|1,0000
+Δ Tasso|3,7101|0,1910|1,0000|7,2526|0,00236|0,0212
+PIL|0,1786|0,3856|1,0000|0,0657|0,6310|1,0000",
+  titolo = "Crescita dei depositi nei due campioni. Stime e significatività dei coefficienti.",
+  nota = "Fonte: elaborazione propria. Il campione completo comprende 252 osservazioni, quello senza Spagna 2005–2006 ne comprende 250. I valori di p tengono conto del raggruppamento per Paese. Holm corregge separatamente i sei legami incrociati e i nove coefficienti macroeconomici. Il trattino indica il ritardo proprio.",
+  allinea = "lrrrrrr"
+)
+```
+
+Nel campione completo, il coefficiente delle carte ritardate nell’equazione dei depositi è positivo (0,0905). Una crescita delle carte superiore di dieci punti logaritmici nell’anno precedente è associata a una maggiore crescita dei depositi pari a circa 0,91 punti logaritmici, a parità dei controlli, degli altri ritardi e degli effetti fissi. Escludendo le due osservazioni spagnole, il coefficiente scende a 0,0515, corrispondente a circa 0,51 punti per la medesima variazione. I p-value nominali, rispettivamente pari a 0,0712 e 0,0864, non raggiungono il livello del 5%. L’evidenza si indebolisce ulteriormente applicando la correzione di @holm1979.
+
+Il segno positivo è economicamente plausibile. Le famiglie che utilizzano maggiormente strumenti elettronici collegati ai conti bancari possono attribuire una maggiore utilità transattiva ai saldi detenuti presso le banche. Una riduzione dei costi di trasferimento della liquidità può peraltro produrre anche un effetto di segno opposto, consentendo di soddisfare le esigenze di pagamento con saldi medi inferiori. La teoria non determina quindi un segno univoco senza ipotesi aggiuntive sulla gestione delle disponibilità. Il dato empirico è compatibile con l’ipotesi di complementarità in alcune specificazioni, ma non la stabilisce con sufficiente robustezza.
+
+Per i prelievi il segno è negativo in entrambi i campioni. I coefficienti, pari a $-0{,}0552$ e $-0{,}0467$, indicano che a dieci punti logaritmici di crescita in più nei prelievi si associa circa mezzo punto in meno nella crescita successiva dei depositi. La precisione della stima cambia però in misura rilevante. Dopo la correzione di Holm sui sei legami incrociati di H1, il valore di p scende da 0,1501 nel campione completo a 0,0392 nella stima alternativa. La direzione del legame si conserva quindi nei due campioni, mentre solo nel secondo si raggiunge la significatività al 5%.
+
+Tale segno è compatibile con un passaggio di risorse monetarie dai conti bancari al contante. Tuttavia, dalla frequenza delle operazioni presso ATM non è possibile dedurre l’ammontare dei flussi. Inoltre, un prelievo può essere seguito da una spesa in contante e dal successivo versamento delle stesse risorse presso un altro intermediario. Il mutamento delle disponibilità individuali e la variazione della raccolta complessiva delle banche appartengono a livelli di aggregazione diversi. Per questa ragione il coefficiente non è utilizzato per quantificare la fuoriuscita netta di depositi dal sistema bancario.
+
+Nella direzione inversa, dal deposito alle carte o ai prelievi, i coefficienti del campione completo sono rispettivamente 0,071 e $-0{,}056$. I segni sono coerenti con il possibile ruolo della liquidità bancaria nel facilitare le transazioni elettroniche e con una minore frequenza di approvvigionamento di contante, ma non si dispone di evidenza individuale robusta di retroazione. Le stime consentono di formulare ipotesi sui meccanismi, mentre la verifica statistica restringe la portata delle conclusioni.
+
+Perché due sole osservazioni incidono così tanto sulla lettura dell’equazione dei depositi? La risposta si trova nella definizione statistica dei saldi bancari. In Spagna i depositi reali per residente passano da 1.911,61 euro nel 2004 a 5.641,53 nel 2005, corrispondenti a una crescita percentuale ordinaria del 195,12%. La documentazione del Banco de España [-@bde2017, cap. 8, p. 144] segnala che, da giugno 2005, i conti di risparmio precedentemente classificati tra i depositi rimborsabili con preavviso fino a tre mesi sono confluiti nella categoria overnight. Il salto osservato coincide quindi con un cambiamento di classificazione, che non può essere interpretato interamente come nuova liquidità detenuta dalle famiglie.
+
+La rilevanza della riclassificazione è visibile già nelle statistiche di consistenza nominale. La serie mensile della BCE [@ecbbsidata], nella versione di novembre 2026, passa da 93.214 milioni di euro a maggio 2005 a 260.872 milioni nel giugno dello stesso anno. L’osservazione annuale comprende pertanto sia le variazioni economiche sia il mutamento del perimetro statistico.
+
+La sensibilità del coefficiente autoregressivo è importante anche in termini economici. Le consistenze bancarie tendono a riflettere decisioni di gestione e allocazione di risorse che si sviluppano nel tempo. Un evento che modifica soltanto il perimetro statistico può essere erroneamente trattato come una variazione economica eccezionale e influire sulla stima della persistenza. La riclassificazione rende quindi evidente che la definizione della grandezza monetaria condiziona l’interpretazione del comportamento delle famiglie.
+
+## La propagazione degli shock e il contributo dei pagamenti alla dinamica monetaria {#cap4-shock}
+
+Un aumento inatteso dei pagamenti con carta può accompagnarsi a un cambiamento dei depositi nell’anno in cui si verifica e continuare a riflettersi sulla loro crescita negli anni successivi. La persistenza delle carte rende particolarmente utile seguire questo percorso oltre il primo anno. Il raggio spettrale della matrice autoregressiva è pari a 0,477 nel campione completo e a 0,495 in quello senza le due osservazioni spagnole. Entrambi i valori sono inferiori a uno, per cui la risposta della crescita a una singola innovazione tende a esaurirsi nel tempo. Si esamina il suo andamento fino a dieci anni.
+
+Per ricostruire il percorso si utilizzano le funzioni di risposta generalizzate all’impulso di @pesaran1998. Si considera una variazione positiva inattesa di una deviazione standard, tenendo conto di come si muovono nello stesso anno le innovazioni delle altre equazioni. Il metodo evita di imporre un ordine ricorsivo alle variabili. La matrice di covarianza delle innovazioni si ricava dai residui delle tre equazioni, utilizzando i gradi di libertà residui della regressione.
+
+Le correlazioni contemporanee tra le innovazioni delle carte e dei prelievi sono positive e pressoché identiche nelle due configurazioni (0,262). Le correlazioni delle innovazioni dei depositi con le carte sono invece prossime a zero ($-0{,}006$ e $-0{,}010$), mentre quelle con i prelievi sono positive (0,047 e 0,104). La varianza residua dei depositi diminuisce da 74,154 a 29,422 in seguito all’esclusione delle due osservazioni spagnole, a conferma dell’influenza esercitata dalla discontinuità sull’entità delle innovazioni osservate. La deviazione standard dello shock sui depositi passa da 8,611 a 5,424 punti logaritmici percentuali; quelle degli shock sulle carte e sui prelievi rimangono pressoché invariate.
+
+Queste correlazioni sono importanti per leggere la Figura \@ref(fig:cap4-girf). Nell’anno dell’innovazione, indicato con zero sull’asse orizzontale, la risposta dei depositi riflette la covarianza contemporanea dei residui. Negli anni successivi entra in gioco anche la propagazione attraverso le altre equazioni. Mantenendo invariato il percorso dei controlli e degli effetti fissi, le curve descrivono l’associazione stimata dal modello. Non identificano la conseguenza causale di un aumento imposto dall’esterno nell’uso delle carte o nei prelievi.
+
+```{r cap4-girf, echo=FALSE, fig.align="center", out.width="100%", fig.cap="Risposte generalizzate dei depositi agli shock di carte e ATM. Bande bootstrap puntuali al 95 per cento. Fonte: elaborazione propria sui dati del panel."}
+knitr::include_graphics("figure/cap4/girf.png")
+```
+
+A seguito di un’innovazione positiva delle carte, la risposta contemporanea dei depositi reali è prossima allo zero, mentre dopo un anno raggiunge 0,405 punti logaritmici nella configurazione completa e 0,166 punti in quella alternativa. Dopo due anni le risposte sono rispettivamente 0,332 e 0,222. La dinamica stimata è compatibile con un temporaneo rafforzamento della crescita della liquidità bancaria man mano che aumenta l’utilizzo delle carte. La minore ampiezza della risposta nei primi due anni dopo l’esclusione delle due osservazioni spagnole conferma tuttavia che l’intensità della risposta è sensibile al campione.
+
+L’innovazione relativa ai prelievi presenta una configurazione differente. La risposta contemporanea dei depositi risulta positiva in entrambi i modelli, mentre diventa negativa dopo un anno, pari a $-0{,}474$ punti nel modello completo e $-0{,}289$ in quello alternativo. La risposta iniziale può riflettere la correlazione contemporanea tra le innovazioni. Una maggiore esigenza di liquidità potrebbe accompagnarsi sia a un aumento delle disponibilità bancarie sia a un maggiore ricorso al contante, seguito da un ridimensionamento delle prime. Il PVAR in forma ridotta non identifica separatamente questi passaggi. Negli anni successivi la risposta tende rapidamente a esaurirsi.
+
+Per stabilire quanto siano precise queste indicazioni, occorre considerare anche l’ampiezza delle aree colorate intorno alle curve. Un anno dopo l’innovazione nelle carte, per esempio, nel campione completo l’intervallo al 95% si estende da $-0{,}503$ a 0,855 punti. I dati sono quindi compatibili sia con un rallentamento sia con un’accelerazione della crescita dei depositi. Le bande puntuali bootstrap al 95%, ottenute da 1.999 repliche per configurazione, comprendono lo zero a ogni orizzonte per entrambe le innovazioni transattive. Il segno positivo della risposta ritardata alle carte e quello negativo della risposta ai prelievi rappresentano dunque profili stimati, non evidenze conclusive di effetti diversi da zero. Neppure la significatività di un singolo coefficiente incrociato garantisce la significatività della risposta dinamica complessiva, che dipende dall’intero sistema e dalla covarianza delle innovazioni.
+
+Resta da capire che cosa accada alla somma detenuta sul conto quando la crescita torna al ritmo precedente. Se per un anno i depositi aumentano più del previsto e negli anni seguenti riprendono a crescere al ritmo abituale, la differenza accumulata nel primo anno può persistere. Una variazione di segno opposto può invece compensarla. Poiché il modello è stimato sulle variazioni logaritmiche, sommando le risposte dall’anno iniziale fino a ciascun orizzonte si ricava lo scostamento del livello dei depositi dal percorso di riferimento. La Figura \@ref(fig:cap4-cumulate) presenta questa seconda lettura delle stesse dinamiche.
+
+```{r cap4-cumulate, echo=FALSE, fig.align="center", out.width="100%", fig.cap="Risposte cumulate dei depositi agli shock di carte e ATM. Bande bootstrap puntuali al 95 per cento. Fonte: elaborazione propria sui dati del panel."}
+knitr::include_graphics("figure/cap4/cumulate.png")
+```
+
+Nel campione completo, l’innovazione delle carte è associata a una risposta cumulata dei depositi di 0,995 dopo dieci anni, che per un ordine di grandezza contenuto approssima una differenza di circa l’1% nel livello. La stima scende a 0,651 nella configurazione alternativa. Gli intervalli al 95% sono rispettivamente $[-1{,}389\,;\,2{,}152]$ e $[-1{,}377\,;\,1{,}420]$. Non è quindi possibile stabilire neppure il segno della variazione cumulata con sufficiente precisione. Per gli ATM, le risposte cumulate risultano pari a 0,015 e 0,288, anch’esse in entrambi i casi associate a intervalli comprendenti lo zero.
+
+Il caso dei prelievi chiarisce perché sia utile considerare l’intero percorso. Il segno ritardato negativo dei prelievi non si traduce necessariamente in una contrazione permanente dei depositi. La fase di risposta negativa può essere compensata, almeno in parte, dalla risposta contemporanea e dalla successiva propagazione attraverso il sistema. Le grandezze cumulate forniscono così un’interpretazione più completa rispetto alla considerazione di una sola equazione. Rappresentano sempre una dinamica condizionata del modello ridotto, e non la stima di un effetto causale o di una relazione di cointegrazione.
+
+### Il peso delle innovazioni nei pagamenti {#cap4-peso}
+
+Dalle curve si ricavano la direzione e la durata della risposta. Per giudicarne l’importanza economica occorre anche stabilire quanto pesino le variazioni inattese dei pagamenti rispetto alle altre fonti di incertezza sulla crescita dei depositi. A questo scopo si utilizza la scomposizione generalizzata della varianza dell’errore di previsione (GFEVD). A ogni orizzonte si calcola la quota della varianza dell’errore di previsione associata alle innovazioni di ciascuna delle tre variabili endogene, mantenendo fisso il percorso dei controlli.
+
+Le innovazioni delle tre equazioni possono essere correlate. Le quote vengono quindi normalizzate per ciascuna variabile di risposta in modo che la loro somma sia pari al 100%. La Tabella \@ref(tab:cap4-gfevd) riporta i risultati a dieci anni.
+
+```{r cap4-gfevd, echo=FALSE, results="asis"}
+cap4_tabella(
+  dati = "Campione|Carte|ATM|Dep. proprie|Carte + ATM
+Completo|0,41|0,51|99,08|0,92
+Senza ES 05–06|0,32|1,18|98,50|1,50",
+  titolo = "Scomposizione generalizzata della varianza dell’errore di previsione dei depositi a dieci anni (%).",
+  nota = "Fonte: elaborazione propria sui dati del panel. Valori normalizzati e arrotondati.",
+  allinea = "lrrrr"
+)
+```
+
+La Figura \@ref(fig:cap4-contributi) permette di vedere quando si forma la differenza tra le due stime principali. Nel campione completo la quota congiunta di carte e prelievi sale dallo 0,22% a un anno allo 0,88% a tre anni. Nella stima alternativa parte dall’1,09% e raggiunge l’1,42% al terzo anno. In entrambi i casi gran parte del contributo stimato a dieci anni è già visibile entro i primi tre.
+
+```{r cap4-contributi, echo=FALSE, fig.align="center", out.width="100%", fig.cap="Contributo complessivo delle innovazioni di carte e ATM alla GFEVD dei depositi. Fonte: elaborazione propria sui dati del panel."}
+knitr::include_graphics("figure/cap4/contributi.png")
+```
+
+A dieci anni le innovazioni delle carte rappresentano il 93,85% della varianza normalizzata dell’errore di previsione delle carte stesse, mentre quelle dei prelievi rappresentano il 93,33% della corrispondente varianza per gli ATM. I due strumenti presentano quindi una certa interazione, ma le rispettive innovazioni proprie mantengono il peso predominante.
+
+La configurazione relativa ai depositi è ancora più concentrata. Nel campione completo il contributo attribuito alle carte raggiunge lo 0,41% e quello attribuito ai prelievi lo 0,51%, per una quota combinata dello 0,92%. Nel modello senza le due osservazioni spagnole i contributi risultano pari allo 0,32% e all’1,18%, complessivamente l’1,50%. Anche applicando i filtri più estesi sulle fonti e sulle transizioni statistiche, il contributo combinato sale fino al 6,10%: rimane pertanto relativamente contenuto, pur manifestando una sensibilità alle osservazioni incluse.
+
+Il confronto con la Figura \@ref(fig:cap4-andamenti) aiuta a interpretare questi valori. In oltre vent’anni il numero medio di operazioni con carta è più che settuplicato, eppure le variazioni inattese nel loro utilizzo pesano poco sull’incertezza relativa alla crescita futura dei depositi. Le innovazioni proprie dei depositi possono comprendere, fra l’altro, cambiamenti nel risparmio delle famiglie, nella ricchezza, nella composizione del portafoglio o nelle condizioni bancarie locali. Il modello non distingue il contributo di ciascuno di questi fattori. Anche il percorso dei controlli macroeconomici viene tenuto fisso, per cui la scomposizione non attribuisce loro quote autonome.
+
+Il 99,08% attribuito alle innovazioni proprie dei depositi nel campione completo riguarda dunque la composizione della varianza dell’errore di previsione. Sarebbe fuorviante leggerlo come una misura della persistenza o come la frazione dei saldi bancari indipendente dai sistemi di pagamento. Poiché per queste quote non sono disponibili intervalli di confidenza, il confronto ha valore descrittivo. La sua utilità consiste soprattutto nel mostrare quanto possa essere contenuto il contributo relativo dei pagamenti anche durante una fase di profonda trasformazione tecnologica.
+
+## Il ruolo delle condizioni macroeconomiche {#cap4-macro}
+
+La quota contenuta delle innovazioni nei pagamenti lascia aperta una questione centrale per la seconda ipotesi di ricerca. Se conoscere la crescita delle carte e dei prelievi aiuta poco ad anticipare quella dei depositi, quali altre informazioni possono rivelarsi utili? Inflazione, remunerazione dei conti e crescita reale del PIL riguardano tre aspetti diversi della decisione di detenere liquidità. Il primo è il potere d’acquisto dei saldi, il secondo è il rendimento che offrono e il terzo riguarda le condizioni in cui le famiglie percepiscono reddito ed effettuano le proprie spese.
+
+L’inflazione interviene nella lettura dei risultati in due momenti distinti. Nell’anno in cui aumentano i prezzi, un dato saldo nominale perde potere d’acquisto e per questa ragione, la contrazione dei depositi reali osservata nel 2022–2023 può dipendere in parte dalla crescita dei prezzi anche a parità di somme lasciate sul conto. Nel modello, invece, interessa capire se l’inflazione di un anno anticipi la crescita dell’anno successivo. Il coefficiente ritardato è negativo per le carte ($-1{,}521$), positivo per i prelievi (1,300) e negativo per i depositi ($-0{,}247$). L’ultima stima è poco precisa e non consente di attribuire la flessione dei depositi a una specifica reazione delle famiglie all’inflazione passata.
+
+Il tasso overnight esprime la remunerazione della liquidità bancaria. Nel modello completo il coefficiente della variazione ritardata del tasso nell’equazione dei depositi è positivo (3,710). Escludendo le due osservazioni spagnole il coefficiente sale a 7,253 e rimane significativo al 5% dopo la correzione di Holm per i nove coefficienti macroeconomici (p corretto = 0,0212). Una variazione della remunerazione superiore di dieci punti base si associa quindi, nella configurazione alternativa, a circa 0,725 punti logaritmici supplementari di crescita annua dei depositi. La relazione è compatibile con l’incentivo economico a mantenere saldi in una forma remunerata.
+
+La remunerazione overnight, tuttavia, non rappresenta il costo opportunità complessivo della liquidità, che dipende anche dai rendimenti delle altre attività. Gli effetti annuali assorbono inoltre i cambiamenti comuni delle condizioni monetarie. Il coefficiente stima un’associazione legata alle variazioni specifiche dei Paesi, a parità della componente annuale comune. Non identifica quindi l’effetto di una manovra della BCE sui depositi dell’area euro. Le banche potrebbero anche intervenire sulla remunerazione in risposta alle condizioni della propria raccolta, generando una relazione che non si sviluppa in una sola direzione.
+
+La crescita reale del PIL presenta coefficienti di entità modesta nelle tre equazioni, senza evidenza individuale stabile di significatività. Il risultato non mette in discussione la rilevanza teorica delle esigenze transattive. Il tasso di crescita aggregato impiegato nella ricerca fornisce infatti una misura approssimata delle condizioni cicliche e differisce dal reddito disponibile reale delle famiglie o dal livello dei loro consumi. La disponibilità di un indicatore generale di attività non esaurisce la rappresentazione delle scelte monetarie.
+
+### Il confronto tra le previsioni dei modelli {#cap4-previsioni}
+
+Un modo per valutare congiuntamente le informazioni fornite da queste tre variabili consiste nel confrontare le previsioni dello stesso modello prima e dopo averle incluse. Si può poi verificare se l’aggiunta delle carte e dei prelievi offra un ulteriore vantaggio. Per esempio, per prevedere il 2015 si stima il modello con i dati fino al 2014. Per il 2016 si aggiungono quelli del 2015, procedendo allo stesso modo fino al 2025. Per l’effetto dell’anno da prevedere si utilizza la media degli effetti annuali stimati fino a quel momento. Gli errori sono valutati sulle medesime 132 osservazioni per equazione. L’esercizio è pseudo-fuori-campione, poiché utilizza serie finali revisionate e specificazioni valutate in precedenza sul campione. Non riproduce una previsione in tempo reale con le informazioni pubblicate al momento della decisione.
+
+L’errore assoluto medio (MAE) misura lo scarto medio in valore assoluto. La radice dell’errore quadratico medio (RMSE) attribuisce maggiore peso agli scarti più elevati. Per entrambi gli indicatori un valore inferiore segnala previsioni più vicine ai dati osservati. Il confronto include la crescita nulla, la media storica nazionale e la ripetizione dell’ultima variazione osservata, indicata come persistenza [@hyndman2021].
+
+```{r cap4-previsioni, echo=FALSE, results="asis"}
+cap4_tabella(
+  dati = "Modello|RMSE carte|RMSE ATM|RMSE dep.|MAE dep.
+Crescita nulla|16,094|15,886|10,427|8,508
+Media nazionale|10,708|16,085|10,508|7,563
+Persistenza|9,959|22,593|9,160|6,824
+AR(1)|9,682|16,454|9,235|6,590
+AR(1) + macro|10,432|16,656|7,814|5,651
+PVAR senza ES|10,392|16,842|8,036|5,862
+PVAR completo|10,369|16,931|9,687|7,020
+PVAR senza macro|9,368|16,761|9,293|6,577
+PVAR + demografia|10,240|16,931|8,640|6,305",
+  titolo = "Confronto degli errori di previsione 2015–2025.",
+  nota = "Fonte: elaborazione propria sui medesimi 132 casi per equazione. Errori nella scala delle differenze logaritmiche moltiplicate per cento. Salvo il PVAR completo, le stime escludono le sole osservazioni spagnole del 2005 e del 2006.",
+  allinea = "lrrrr"
+)
+```
+
+La colonna della Tabella \@ref(tab:cap4-previsioni) dedicata ai depositi consente di ricostruire il confronto un passaggio alla volta. Se si usa soltanto la crescita passata dei depositi, il modello autoregressivo AR(1) registra un RMSE di 9,235. L’aggiunta dei tre controlli macroeconomici lo riduce a 7,814, con un miglioramento di circa il 15%. Introducendo anche le carte e i prelievi nel PVAR sullo stesso campione, l’errore risale a 8,036. Il modello autoregressivo con i controlli ottiene anche il MAE più basso per i depositi, pari a 5,651. Nei dati esaminati, l’informazione aggiuntiva che migliora maggiormente la previsione proviene dunque dal contesto macroeconomico.
+
+Queste previsioni consentono anche di tornare alla riclassificazione spagnola e di valutarne il peso su anni successivi all’episodio. Il PVAR addestrato sui dati completi registra un RMSE dei depositi pari a 9,687. Escludendo le due osservazioni spagnole durante la stima, il valore scende a 8,036, una riduzione del 17,0% a parità delle osservazioni oggetto di previsione. La sensibilità alle discontinuità riguarda quindi anche la capacità del modello di generalizzare ai periodi successivi.
+
+Per le carte, il più basso RMSE fra le specificazioni esaminate emerge dal PVAR senza controlli. Per gli ATM, la previsione di crescita nulla registra un RMSE pari a 15,886, inferiore a quello di tutte le specificazioni dinamiche considerate. Questi risultati mostrano che la rilevanza previsionale del contesto macroeconomico non si manifesta uniformemente nelle tre equazioni e che una maggiore complessità non garantisce migliori previsioni. Non si dispone di test che accertino la significatività statistica delle differenze di RMSE.
+
+### Il ruolo della demografia e degli anni di crisi {#cap4-demografia}
+
+La difficoltà di spiegare una parte consistente delle variazioni dei depositi suggerisce di verificare se una misura più vicina all’attività economica per abitante migliori i risultati. I dati sulla popolazione già impiegati per normalizzare le grandezze monetarie consentono di introdurre il suo tasso di crescita logaritmico, calcolato utilizzando la popolazione al $1^{\circ}$ gennaio. Con esso si costruisce anche una misura approssimata della crescita reale del PIL pro capite, sottraendo la variazione logaritmica della popolazione a quella del PIL reale. La misura descrive l’attività economica per residente e non coincide necessariamente con la serie ufficiale pro capite, che può utilizzare una diversa convenzione demografica. Un’altra specificazione sostituisce la variazione del tasso overnight nominale con la variazione del tasso reale approssimato dalla differenza fra tasso nominale e inflazione osservata. Si tratta di un rendimento reale ex post, non di un tasso reale atteso. In tutti i casi i regressori entrano con un ritardo.
+
+Il confronto si basa sulle stesse 250 osservazioni e mantiene invariati gli effetti fissi di Paese e anno. L’inclusione della crescita della popolazione migliora l’adattamento del modello ai dati osservati, ma non l’accuratezza delle previsioni. Si mantengono per questo i regressori originari. Per approfondire le decisioni delle famiglie sarebbe utile disporre di informazioni sul risparmio, sui rendimenti alternativi e sul reddito disponibile.
+
+Anche il momento in cui si valuta una previsione incide sul giudizio che se ne ricava. Per separare gli anni precedenti la pandemia da quelli successivi al suo inizio, si confrontano le 60 previsioni del 2015–2019 con le 72 del 2020–2025. Per i prelievi, l’RMSE del PVAR di riferimento passa da 11,28 a 20,35. Un aumento simile si osserva per l’autoregressione con i controlli, da 10,92 a 20,23. Le due osservazioni spagnole restano escluse soltanto dalla fase di stima del PVAR di riferimento.
+
+Per i depositi, ripetere l’ultimo tasso di crescita disponibile produce un RMSE di 4,95 nel primo periodo, inferiore al 5,87 del modello autoregressivo con controlli. Nel secondo periodo l’ordine si inverte. L’errore sale a 11,55 per la persistenza e a 9,12 per l’autoregressione con controlli. Il PVAR di riferimento registra rispettivamente 5,96 e 9,42. Il peggioramento dopo il 2019 interessa quindi anche le specificazioni più semplici. La crescita dei depositi diventa più difficile da prevedere proprio negli anni in cui la pandemia e la successiva accelerazione dei prezzi modificano le condizioni di liquidità delle famiglie.
+
+## Risposta alle ipotesi di ricerca e solidità delle evidenze {#cap4-ipotesi}
+
+Le previsioni hanno mostrato che l’utilità delle informazioni passate varia a seconda della grandezza considerata. Le ipotesi del Capitolo 1 riguardano invece l’intero sistema. Per H1 si verifica se i sei coefficienti che legano la crescita di ciascuna variabile ai ritardi delle altre due siano congiuntamente nulli. Si esaminano poi separatamente i quattro legami che coinvolgono i depositi, in entrambe le direzioni. Per H2 si considerano insieme i nove coefficienti che collegano le condizioni macroeconomiche alle tre variabili. In ciascun caso il rifiuto dell’ipotesi nulla indica che almeno uno dei coefficienti del gruppo è diverso da zero.
+
+Il punto delicato è la quantità di informazione disponibile per valutare tutte queste relazioni insieme. Le osservazioni sono 252, ma provengono da appena dodici economie. Nel calcolo della precisione delle stime si tiene conto sia della dipendenza degli errori all’interno di ciascun Paese sia della covarianza tra coefficienti di equazioni diverse. Con dodici gruppi nazionali la matrice di covarianza dei diciotto coefficienti ha rango al massimo pari a undici. Verificare insieme le nove restrizioni di H2 è quindi particolarmente impegnativo e può far apparire alcune combinazioni di coefficienti più precise di quanto i dati consentano di sostenere.
+
+Per capire se la risposta alle due ipotesi dipenda dal modo in cui si misura l’incertezza, la Tabella \@ref(tab:cap4-ipotesi) confronta tre procedure. Al test di Wald con errori raggruppati per Paese si affianca una stima jackknife della covarianza (CV3J), basata sulla dispersione dei coefficienti ottenuti escludendo un Paese alla volta.
+
+La terza procedura, il wild cluster bootstrap ristretto, ricostruisce i risultati che si potrebbero ottenere se l’ipotesi nulla fosse valida [@cameron2008; @mackinnon2023]. Si mantengono fissi i regressori e si assegna ai residui del modello vincolato lo stesso segno per tutti gli anni e tutte le equazioni di ciascun Paese. Per ciascuna delle 4.096 combinazioni possibili si ristima il modello libero e si ricalcola la statistica di Wald. Il valore di p è la quota di statistiche almeno pari a quella osservata. Tutte le combinazioni hanno prodotto matrici invertibili per i gruppi di coefficienti esaminati.
+
+```{r cap4-ipotesi, echo=FALSE, results="asis"}
+cap4_tabella(
+  dati = "Campione|Blocco|Wald F|CV3J F|Wild bootstrap
+Completo|H1|0,0018|0,0274|0,1045
+Completo|H1 depositi|0,0374|0,0898|0,1851
+Completo|H2|<0,0001|<0,0001|0,0337
+Senza ES 05–06|H1|0,0696|0,0443|0,4541
+Senza ES 05–06|H1 depositi|0,0625|0,0994|0,2021
+Senza ES 05–06|H2|<0,0001|<0,0001|0,0415",
+  titolo = "Verifiche congiunte di H1 e H2 nei due campioni. Valori di p.",
+  nota = "Fonte: elaborazione propria sui dati del panel. Riferimento F con 11 gradi di libertà al denominatore per le prime due procedure. Bootstrap ristretto, regressori fissi. P-value nominali.",
+  allinea = "llrrr"
+)
+```
+
+Per H1 la risposta cambia già passando da un campione all’altro. Il test di Wald respinge l’ipotesi di assenza di legami incrociati nel campione completo (p = 0,0018), mentre escludendo la Spagna nel 2005 e nel 2006 il valore di p sale a 0,0696. Con la correzione CV3J entrambi i valori restano inferiori al 5%. Il bootstrap fornisce invece valori di p superiori al 5% in entrambi i campioni, anche quando si considerano soltanto i quattro legami che coinvolgono i depositi. La scelta della procedura incide quindi sulla conclusione che si trarrebbe osservando le sole stime iniziali.
+
+La possibile dipendenza residua tra Paesi motiva un ulteriore confronto con il metodo di @driscoll1998. Tenendo conto della correlazione contemporanea tra economie e della dipendenza temporale fino a uno, due o tre ritardi, si respingono le ipotesi nulle associate a H1 e H2 in entrambi i campioni principali ai livelli nominali. L’approssimazione si basa però su soli 21 anni di stima. Anche il bootstrap ha limiti precisi. Considerare tutte le combinazioni di segni evita che l’esito dipenda da un’estrazione casuale, lasciando aperti i problemi della possibile distorsione da effetti fissi e della dipendenza residua fra economie.
+
+Nel complesso H1 riceve un sostegno parziale. Alcuni legami emergono in singole specificazioni, ma la loro evidenza cambia insieme al campione e alla procedura di inferenza. Questa lettura è coerente con gli intervalli delle risposte dei depositi, che comprendono lo zero, e con il peso contenuto delle innovazioni nei pagamenti. Rimane possibile che in alcune economie o fasi storiche la relazione sia più intensa di quella che si riesce a distinguere sul complesso dei dati.
+
+Per H2 le indicazioni sono più regolari. Il bootstrap restituisce valori di p pari a 0,0337 nel campione completo e a 0,0415 escludendo le due osservazioni spagnole. Entrambi sono inferiori alla soglia del 5%. Applicando il metodo di Holm per controllare la probabilità di respingere erroneamente almeno una delle due ipotesi nulle principali, i valori corretti diventano rispettivamente 0,0674 e 0,0830. In entrambi i campioni si supera quindi la soglia del 5% e non si rifiuta l’ipotesi nulla dopo la correzione. L’evidenza a favore di H2 risulta più consistente di quella relativa a H1, pur dipendendo dal criterio adottato per valutare la significatività statistica.
+
+Le indicazioni a favore di H2 sono coerenti con il confronto predittivo per i depositi e con il segno positivo del coefficiente della remunerazione nel campione alternativo. La conclusione riguarda il contributo informativo congiunto delle condizioni macroeconomiche, la cui significatività si attenua dopo la correzione per i confronti multipli. Resta incerta la rilevanza individuale di ciascun controllo e non è possibile quantificare quanta parte della variazione dei depositi sia riconducibile a queste condizioni. I risultati indicano un canale economico meritevole di approfondimento, soprattutto attraverso analisi empiriche che dispongano di misure più specifiche delle decisioni di risparmio e portafoglio.
+
+### La sensibilità delle stime alla composizione del campione {#cap4-campione}
+
+Una volta chiarito il ruolo della procedura statistica, si può distinguere l’influenza di un singolo Paese da quella di anni eccezionali che hanno interessato molte economie. Per farlo si mantengono invariati il PVAR, i controlli e la costruzione dei ritardi. Ai due campioni principali si affiancano le stime senza il Lussemburgo, senza gli anni 2020–2022, senza le principali discontinuità ATM e con le tre esclusioni combinate insieme a quella spagnola. L’esclusione del Lussemburgo riprende la forte incidenza del Paese sulla dispersione dei depositi in livello documentata nel Capitolo 3.
+
+Per gli ATM si rimuovono Lussemburgo 2012, Austria 2014, Irlanda 2014 e Grecia 2022 e, per ciascun episodio, l’anno seguente. Questo esercizio riguarda i salti iniziali e il loro primo ritardo. Analogamente, l’esclusione delle equazioni del 2020–2022 conserva le informazioni del 2022 quando entrano come ritardi nel 2023.
+
+Con la procedura di Wald raggruppata per Paese, l’ipotesi di assenza di legami incrociati viene respinta al 5% in quattro dei sei campioni. Nella configurazione combinata il p-value sale a 0,303 per i sei legami incrociati e a 0,620 per i quattro che coinvolgono i depositi. La riduzione delle osservazioni da 252 a 191 rende più difficile distinguere un indebolimento delle relazioni da una perdita di precisione delle stime.
+
+Per H2 si ottiene un rifiuto nominale dell’ipotesi nulla in tutte le configurazioni, anche quando si combinano le esclusioni (p = 0,00481). Questa regolarità riguarda la procedura di Wald con errori raggruppati per Paese. Quando si esclude il Lussemburgo restano undici Paesi e le nove restrizioni di H2 sono particolarmente numerose rispetto all’informazione disponibile.
+
+L’esclusione del Lussemburgo permette di collegare la verifica al risultato del Capitolo 3. Togliendo il Paese dal panel, la quota della varianza dei depositi attribuibile alle differenze fra medie nazionali scende dal 90,10% al 52,51%. Nel modello in variazioni il coefficiente delle carte sui depositi si sposta appena da 0,091 a 0,087 e quello dei prelievi da $-0{,}055$ a $-0{,}070$. La forte influenza del Lussemburgo sul confronto dei livelli si attenua quando si considera la crescita annua al netto degli effetti fissi.
+
+### Il confronto tra stimatori e la solidità dei risultati {#cap4-stimatori}
+
+Fin qui il confronto ha riguardato le osservazioni incluse nel modello. Per distinguere l’influenza del campione da quella del metodo di stima, si confrontano ora gli effetti fissi e il GMM in differenze sulle stesse 228 osservazioni del panel bilanciato 2007–2025. Nelle equazioni in differenze si eliminano gli effetti fissi nazionali e, centrando per anno regressori e strumenti, si controlla anche la componente temporale comune. I valori ritardati al tempo $t-2$ dei sei indicatori trasformati costituiscono il primo insieme di strumenti; il secondo ne aggiunge tre al ritardo 3, relativi alle endogene. Le due configurazioni, a sei e nove strumenti interni collassati, sono volutamente parsimoniose [@arellano1991; @roodman2009]. Le condizioni di momento richiedono che gli strumenti siano ortogonali alle innovazioni differenziate, ipotesi che non può essere data per scontata.
+
+Anche la stima GMM conferma la persistenza della crescita delle carte. Sul campione del 2007–2025 il coefficiente proprio passa da 0,449 con effetti fissi a 0,648 con sei strumenti e a 0,524 con nove. Per i depositi, invece, la persistenza scende da 0,372 a valori compresi tra 0,117 e 0,150. Il confronto a parità di anni permette di isolare il ruolo dello stimatore rispetto alla semplice variazione del campione.
+
+La specificazione con sei strumenti è esattamente identificata. Con nove strumenti il test J di Hansen calcolato a due passi restituisce p-value asintotici di 0,188 per le carte, 0,343 per gli ATM e 0,662 per i depositi. Con soli dodici Paesi il mancato rifiuto offre indicazioni limitate sulla validità degli strumenti. Nell’equazione dei depositi il controllo esplorativo jackknife della correlazione residua di secondo ordine produce p-value di 0,087 e 0,080. La procedura è distinta dal test di Arellano e Bond e suggerisce cautela nel valutare queste stime.
+
+Il confronto sul periodo 2009–2025 esclude che la variazione dei depositi spagnoli del 2005 possa rientrare fra gli strumenti ritardati. Sulle stesse 204 osservazioni, il coefficiente delle carte nell’equazione dei depositi è 0,066 con effetti fissi, $-0{,}030$ con sei strumenti e $-0{,}008$ con nove. La direzione della relazione rimane sensibile allo stimatore anche quando si neutralizza questa specifica fonte di discontinuità.
+
+La Tabella \@ref(tab:cap4-robustezza) riunisce i principali risultati relativi al legame tra le abitudini di pagamento e la liquidità bancaria. Le prime due righe confrontano le stime a effetti fissi nel campione completo e in quello che esclude le due osservazioni spagnole. Le ultime tre mantengono costanti gli anni e i Paesi per isolare il ruolo dello stimatore. L’ultima colonna riporta, dove disponibile, la quota a dieci anni associata alle innovazioni nei pagamenti.
+
+```{r cap4-robustezza, echo=FALSE, results="asis"}
+cap4_tabella(
+  dati = "Configurazione|Carte L1 sui depositi|ATM L1 sui depositi|Quota GFEVD pagamenti %
+FE completo|0,091|−0,055|0,92
+FE senza ES 05–06|0,051|−0,047|1,50
+FE 2007–25|0,056|−0,048|—
+GMM 6 2007–25|−0,024|−0,018|—
+GMM 9 2007–25|0,004|−0,016|—",
+  titolo = "Principali verifiche di robustezza del legame con la liquidità bancaria.",
+  nota = "Fonte: elaborazione propria sui dati del panel. Quote a dieci anni per i campioni FE indicati. Confronto GMM con FE sullo stesso periodo e campione; nessuna GFEVD GMM calcolata.",
+  allinea = "lrrr"
+)
+```
+
+Le stime delle carte nell’equazione dei depositi mostrano una sensibilità al metodo di stima. Il coefficiente mantiene un segno positivo nelle prime due configurazioni a effetti fissi. Nel campione comune 2007–2025 il GMM con sei strumenti restituisce invece $-0{,}024$ e quello con nove 0,004, a fronte del coefficiente FE di 0,056. Le stime non offrono dunque una direzione robusta dell’associazione tra la crescita dei pagamenti con carta e quella dei depositi.
+
+La sensibilità della relazione emerge anche dal confronto tra differenti periodi storici. Il coefficiente dei pagamenti con carta nell’equazione dei depositi passa da 0,249 nel periodo 2006–2015 a $-0{,}087$ nel periodo 2016–2025. Tale inversione di segno suggerisce cautela nell’interpretazione della relazione stimata sull’intero campione, che potrebbe riflettere dinamiche differenti nelle diverse fasi del processo di digitalizzazione.
+
+Il risultato che conserva maggiore regolarità è il limitato contributo stimato delle innovazioni transattive alla dinamica dei depositi. Nei due campioni per i quali si riporta la GFEVD, la quota attribuita ai pagamenti rimane contenuta rispetto a quella delle innovazioni proprie dei depositi. Questa evidenza va considerata anche insieme alla limitata accuratezza predittiva e all’assenza di una dimostrazione di superiorità del PVAR su un modello più semplice per i depositi. Le verifiche consentono di delimitare ciò che emerge con maggiore continuità dalle differenti configurazioni, tenendo conto dei limiti del campione e degli stimatori. Si può ora confrontare questa conclusione con gli studi che hanno osservato la diffusione di nuove tecnologie di pagamento e le scelte di liquidità delle famiglie a livelli di aggregazione diversi.
+
+## Il confronto con la letteratura economica {#cap4-letteratura}
+
+La debole relazione dinamica emersa tra l'utilizzo delle carte e la crescita dei depositi bancari può essere interpretata alla luce della teoria della domanda di moneta e dei contributi sull'innovazione finanziaria discussi nel Capitolo 1. In particolare, la riduzione dei costi di transazione e la maggiore accessibilità degli strumenti di pagamento possono modificare le modalità di gestione della liquidità senza determinare necessariamente una variazione altrettanto significativa delle disponibilità monetarie detenute dalle famiglie.
+
+Un termine di confronto particolarmente rilevante è rappresentato da @columba2003, che individua una relazione positiva tra la diffusione delle infrastrutture di pagamento e la domanda di depositi overnight in Italia. I coefficienti positivi delle carte nell'equazione dei depositi delle due specificazioni di riferimento risultano coerenti, nella direzione, con tale evidenza. Tuttavia, la limitata precisione delle stime, la sensibilità al metodo di stima e gli intervalli di confidenza delle risposte all'impulso non consentono di confermare una relazione stabile di complementarità. Occorre inoltre considerare che, mentre Columba analizza la diffusione delle infrastrutture ATM e POS, la presente ricerca considera la frequenza effettiva delle operazioni e le relative variazioni annuali. I risultati di @columba2009, secondo cui l'innovazione tecnologica risulta negativamente associata al circolante e positivamente associata a M1, offrono un ulteriore elemento interpretativo. La progressiva sostituzione del contante con strumenti elettronici può infatti modificare la composizione delle disponibilità monetarie senza necessariamente ridurne la consistenza complessiva. Tale interpretazione appare compatibile con le dinamiche osservate nel campione europeo, sebbene le variabili utilizzate non consentano di verificare direttamente la relazione con il circolante e con M1.
+
+Un risultato differente emerge dallo studio di @hwang2024, che individua un'associazione negativa di lungo periodo tra pagamenti elettronici e domanda di M1 in Cina. La divergenza rispetto alle stime ottenute nella presente ricerca può essere ricondotta alle differenti caratteristiche istituzionali, alle misure monetarie adottate e all'orizzonte temporale dell'analisi. Il PVAR, infatti, esamina prevalentemente le interdipendenze dinamiche di breve periodo.
+
+Nel complesso, il confronto con la letteratura suggerisce che la diffusione dei pagamenti elettronici non produce necessariamente conseguenze uniformi sulla domanda di moneta. Il contributo della presente ricerca consiste nell'evidenziare come, nel contesto europeo analizzato, la significativa trasformazione delle abitudini di pagamento si accompagni a interdipendenze annuali relativamente deboli con la dinamica dei depositi bancari.
+
+Una distinzione analoga tra ciò che accade nel tempo e ciò che si osserva da un anno all’altro aiuta a interpretare la sostituzione fra carte e contante. La presenza di una correlazione within negativa tra carte e prelievi nel Capitolo 3 offre un primo supporto a tale interpretazione in senso descrittivo. L’analisi dinamica non restituisce tuttavia una relazione di sostituzione reciproca altrettanto netta. L’effetto ritardato dei prelievi nell’equazione delle carte è negativo, ma quello delle carte nell’equazione dei prelievi ha segno positivo e non risulta individualmente significativo in base alle procedure robuste. Lo studio non fornisce quindi evidenza sufficiente per affermare che un incremento delle carte determini, nell’anno successivo, una riduzione della frequenza dei prelievi.
+
+@brown2022 offrono un utile termine di confronto. Gli autori analizzano l’introduzione scaglionata di carte di debito contactless presso una banca, utilizzando dati individuali di conto e una strategia quasi sperimentale. Riscontrano un aumento del ricorso alle carte soprattutto tra i loro utilizzatori già attivi, senza rilevare un effetto del trattamento sulla domanda di contante. L’evidenza mostra che un miglioramento nella convenienza di uno strumento digitale non deve necessariamente accompagnarsi a un cambiamento della detenzione di contante di uguale entità. Il nostro risultato, caratterizzato dall’assenza di una relazione negativa significativa delle carte sui prelievi, è compatibile con tale articolazione, benché non costituisca una verifica della stessa ipotesi sperimentale.
+
+@reimers2021 approfondiscono invece la domanda di contante delle famiglie nell’area euro nel periodo 2002–2019 mediante un approccio di cointegrazione panel. Gli autori documentano una relazione di sostituzione tra accessibilità delle tecnologie di pagamento senza contante e domanda di contante, nonché un ruolo della disponibilità degli ATM nella detenzione di banconote. Anche in questo caso occorre distinguere le misure: disponibilità degli sportelli automatici, frequenza di prelievo e scorte di banconote rappresentano dimensioni differenti. La presente analisi, estesa agli anni pandemici e post-pandemici, non stima una funzione di domanda di contante e non può confutare direttamente le loro evidenze di lungo periodo.
+
+Il confronto è rilevante anche alla luce dell’indagine SPACE della BCE [-@bce2024]. Nel 2024 il contante rappresentava ancora il 52% del numero di pagamenti presso punti vendita fisici dell’area euro, pur in un quadro di crescita dei mezzi digitali. In termini di valore, la quota delle carte era superiore a quella del contante (45% contro 39%). La riduzione della frequenza relativa degli utilizzi del contante non equivale dunque alla sua scomparsa. Le diverse misure restituiscono prospettive complementari: il numero delle operazioni, il valore transato e la detenzione di disponibilità monetarie non devono coincidere. Nel campione della presente ricerca, l’utilizzo delle carte può crescere diffusamente anche a fronte di una dipendenza specifica dai prelievi in alcune economie.
+
+La distinzione tra frequenza delle operazioni, valore della spesa e disponibilità detenute riporta al ruolo delle condizioni economiche. Una famiglia che paga più spesso con la carta può voler lasciare sul conto una somma diversa anche in funzione di quanto rende quel conto rispetto ad altre attività. Le evidenze relative a H2 suggeriscono che l’insieme dei controlli contribuisca alla descrizione della dinamica del sistema, con risultati più regolari rispetto a H1 prima della correzione per i confronti multipli. Per i depositi overnight, il coefficiente positivo della variazione della remunerazione è coerente con il principio economico secondo cui la convenienza relativa delle attività monetarie può influenzare la loro detenzione. Nella configurazione senza ES 2005–2006 il risultato supera la verifica individuale corretta per confronti multipli nelle procedure cluster e Driscoll–Kraay, pur restando sensibile alla composizione campionaria.
+
+Il confronto con la teoria della domanda di moneta richiede una precisazione. Nel presente modello il tasso sui depositi overnight non misura integralmente il costo opportunità di detenere moneta bancaria, che dipende anche dai rendimenti delle attività alternative, dai costi di conversione e dal rischio. Inoltre, la presenza di effetti annuali fa sì che il coefficiente della remunerazione sia stimato sfruttando la variazione specifica delle economie al netto della dinamica comune. Non è quindi possibile interpretarlo come la risposta dei depositi a una manovra di politica monetaria dell’Eurosistema. L’associazione positiva è compatibile con un incentivo a detenere attività remunerate, ma potrebbe riflettere anche la risposta delle banche all’evoluzione della raccolta e altre condizioni locali.
+
+Questa interpretazione è compatibile con il peso ridotto delle innovazioni nei pagamenti nella scomposizione della varianza. La forte prevalenza della quota delle innovazioni proprie dei depositi indica che, nel sistema condizionato ai controlli, le innovazioni delle due variabili transattive contribuiscono in misura relativa ridotta agli errori di previsione dei depositi stessi. Tale conclusione non implica che l’innovazione nei pagamenti sia irrilevante per la domanda di moneta. Il cambiamento tecnologico comune a tutti i Paesi è in parte assorbito dagli effetti annuali, mentre l’analisi in differenze non rappresenta direttamente le trasformazioni strutturali di lungo periodo. Le condizioni macroeconomiche, inoltre, non sono incluse quali innovazioni endogene nella decomposizione della varianza. Non è pertanto possibile leggere la quota residua come una quota spiegata individualmente dal tasso d’interesse, dall’inflazione o dal PIL.
+
+Il confronto con la letteratura consente di individuare il contributo specifico della presente ricerca nell’analisi delle relazioni tra innovazione nei sistemi di pagamento e domanda di liquidità bancaria. Rispetto agli studi che hanno esaminato la diffusione delle infrastrutture transattive, la presente analisi concentra l’attenzione sull’effettiva frequenza di utilizzo degli strumenti di pagamento, considerando congiuntamente le operazioni con carta, i prelievi di contante e le consistenze reali dei depositi overnight. L’estensione dell’indagine a dodici economie dell’area euro nel periodo 2003–2025 permette inoltre di osservare tali relazioni attraverso differenti fasi del processo di digitalizzazione, in un contesto caratterizzato dalla condivisione della politica monetaria e dalla contemporanea presenza di specificità nazionali.
+
+Uno degli elementi di maggiore interesse emersi dalla ricerca riguarda la distanza tra l’intensità della trasformazione dei sistemi di pagamento e la capacità delle relative variazioni annuali di fornire informazioni sull’evoluzione della liquidità bancaria. A fronte di un incremento superiore al 600% del numero medio di pagamenti con carta pro capite nel periodo considerato, le stime econometriche restituiscono interdipendenze dinamiche relativamente deboli e sensibili alla specificazione adottata. Tale evidenza suggerisce che una crescente diffusione degli strumenti elettronici possa accompagnarsi a cambiamenti profondi nelle modalità di utilizzo della moneta, senza che a questi corrisponda necessariamente una variazione altrettanto sistematica delle disponibilità monetarie detenute presso il sistema bancario.
+
+Un ulteriore contributo deriva dal confronto tra il contenuto informativo delle abitudini di pagamento e quello delle condizioni macroeconomiche. L’esercizio previsionale mostra che l’introduzione dell’inflazione, della variazione della remunerazione dei depositi e della crescita reale del PIL determina una riduzione dell’errore di previsione della crescita dei depositi di circa il 15% rispetto alla specificazione autoregressiva. L’inclusione aggiuntiva delle informazioni relative alle carte e ai prelievi non produce ulteriori miglioramenti. Nel campione esaminato, pertanto, le condizioni economiche e monetarie sembrano offrire indicazioni più utili per anticipare l’evoluzione della liquidità bancaria rispetto alla sola osservazione dei cambiamenti nelle modalità di pagamento.
+
+Questi risultati contribuiscono al dibattito sulla domanda di moneta evidenziando l’importanza di distinguere la dimensione transattiva dell’innovazione finanziaria dalle decisioni relative alla composizione delle disponibilità liquide. Tale distinzione assume particolare rilevanza nel contesto dell’euro digitale, la cui introduzione potrebbe modificare contemporaneamente le modalità attraverso cui vengono effettuate le transazioni e le alternative a disposizione delle famiglie per detenere moneta. Le evidenze ottenute offrono quindi un riferimento empirico per comprendere i limiti di una valutazione delle conseguenze della digitalizzazione sulla raccolta bancaria fondata esclusivamente sulla diffusione dei nuovi strumenti di pagamento.
+
+## Implicazioni dei risultati per l’euro digitale {#cap4-euro-digitale}
+
+Se l’euro digitale diventasse uno strumento di pagamento di uso quotidiano, quanta liquidità lascerebbe i conti bancari delle famiglie? L’esperienza delle dodici economie esaminate suggerisce di essere prudenti nel ricavare una risposta dal numero di operazioni. Tra il 2003 e il 2025, la media dei pagamenti annui con carta per abitante è passata da 48 a 354, mentre quella dei prelievi ATM è scesa da circa 24 a 14. Nello stesso periodo, i depositi overnight reali pro capite sono cresciuti in media da 7.182 a 12.329 euro. La diffusione delle carte ha quindi accompagnato una fase di aumento delle disponibilità bancarie reali, pur in presenza di un ricorso meno frequente al prelievo di contante.
+
+Il contributo dell’analisi econometrica consiste nel verificare se questa crescita parallela si ritrovi anche da un anno all’altro. Quando in un Paese i pagamenti con carta aumentano più del previsto, la crescita dei depositi nell’anno successivo risulta in media leggermente superiore al percorso stimato in assenza dell’innovazione. Per uno shock di una deviazione standard, lo scostamento è di 0,405 punti logaritmici nel campione completo e di 0,166 escludendo le osservazioni spagnole del 2005 e del 2006. In entrambi i casi gli intervalli di confidenza al 95% comprendono lo zero. I dati restano dunque compatibili anche con un rallentamento della crescita dei depositi.
+
+Una seconda indicazione riguarda il peso economico di queste variazioni inattese. A dieci anni, le innovazioni delle carte e dei prelievi considerate insieme rappresentano lo 0,92% della varianza normalizzata dell’errore di previsione della crescita dei depositi nel campione completo e l’1,50% in quello alternativo. Queste quote misurano il modesto contributo dei due indicatori all’incertezza della previsione. Interpretarle come percentuali di depositi che potrebbero essere convertiti in euro digitali significherebbe confondere una misura statistica con un ammontare di denaro.
+
+Se una famiglia effettua un acquisto di 100 euro mediante una carta di debito, i 100 euro passano dal conto dell’acquirente a quello del venditore. I depositi complessivi possono quindi restare invariati anche se diminuiscono quelli osservati nella tesi, che riguardano le famiglie e le istituzioni senza scopo di lucro al loro servizio.
+
+Con l’euro digitale la famiglia potrebbe convertire quei 100 euro in moneta di banca centrale prima di decidere come spenderli. Una carta di debito consente di utilizzare il denaro disponibile sul conto. Un saldo in euro digitali costituirebbe invece un credito diretto verso l’Eurosistema [@bcefaqeuro]. È questa possibilità di scegliere presso chi detenere la propria liquidità a introdurre un elemento che le serie storiche sulle carte e sui prelievi non consentono di osservare.
+
+### Dall’uso dell’euro digitale alla domanda di saldi {#cap4-saldi}
+
+Si considerino due famiglie che effettuano ogni mese venti acquisti da 20 euro ciascuno, pagandoli in euro digitali. La prima famiglia attinge al conto bancario al momento di ogni pagamento e lascia il portafoglio vuoto fra un acquisto e l’altro. La seconda trasferisce dal conto 400 euro all’inizio del mese e li spende gradualmente. Per entrambe si osservano venti operazioni e una spesa di 400 euro. Solo la seconda, tuttavia, mantiene per buona parte del mese una quota della propria liquidità fuori dal conto. Se i 400 euro iniziali provenissero invece da banconote già detenute, la seconda famiglia potrebbe disporre dello stesso saldo digitale senza prelevare denaro dal conto.
+
+L’esempio chiarisce perché la frequenza dei pagamenti, pur descrivendo bene la diffusione di una tecnologia, possa dire poco sulle somme che le famiglie desiderano tenere disponibili. Nel nostro campione, anche cumulando per dieci anni le risposte dei depositi a un’innovazione delle carte, l’intervallo al 95% comprende sia una diminuzione sia un aumento del livello dei depositi rispetto al percorso di riferimento. Per l’euro digitale diventa quindi essenziale affiancare ai dati sull’utilizzo una misura della giacenza media e dell’origine dei fondi.
+
+@lambert2024 affrontano la scelta della giacenza attraverso un modello di domanda basato sulle preferenze dei consumatori dell’area euro. In assenza di limiti, la quota di attività liquide che le famiglie potrebbero detenere in euro digitali varia dal 3% al 28%, a seconda che lo strumento venga percepito come più simile al contante o ai depositi. Introducendo nell’esercizio un limite ipotetico di 3.000 euro per persona, la quota si colloca tra il 2% e il 9%. Anche in questi scenari la domanda complessiva di euro digitali può comprendere somme provenienti dal contante. La riduzione della raccolta bancaria dipenderebbe dalla quota finanziata mediante conversione dei depositi e dai successivi rientri sui conti.
+
+La possibilità di favorire l’uso della moneta digitale nei pagamenti preservando la raccolta bancaria è uno dei problemi di progettazione discussi da @agur2022. Nel caso dell’euro digitale, una delle soluzioni proposte riguarda il rapporto fra il portafoglio e il conto corrente [@bcefaqeuro, domanda 25]. Il collegamento facoltativo con un conto bancario consentirebbe di coprire al momento del pagamento la parte dell’importo che supera il saldo disponibile nel portafoglio, se il conto dispone dei fondi necessari. Le somme ricevute oltre il massimale potrebbero a loro volta confluire sul conto collegato. Sarebbe così possibile sostenere una spesa mensile elevata anche con una giacenza modesta.
+
+Il massimale limiterebbe il saldo detenibile, mentre il collegamento al conto ridurrebbe la necessità di accantonare fondi prima degli acquisti. La giacenza scelta dipenderebbe anche dagli interessi a cui la famiglia rinuncerebbe convertendo i depositi.
+
+### La remunerazione dei depositi e la risposta delle banche {#cap4-remunerazione}
+
+Nella nostra analisi, le condizioni macroeconomiche forniscono indicazioni utili proprio sulla crescita dei depositi. Nelle previsioni annuali per il periodo 2015–2025, l’aggiunta dell’inflazione, della variazione del tasso overnight e della crescita reale del PIL alla sola dinamica passata dei depositi riduce l’errore di previsione misurato dall’RMSE da 9,235 a 7,814, circa il 15% in meno. Con l’ulteriore inclusione delle carte e dei prelievi, l’errore sale a 8,036. A parità di osservazioni previste e di trattamento dei dati spagnoli, il vantaggio osservato deriva quindi soprattutto dalle informazioni sulle condizioni economiche. Il confronto ha valore descrittivo, poiché non è stata verificata la significatività statistica delle differenze tra gli errori di previsione.
+
+Tra i tre controlli, la remunerazione dei depositi offre il collegamento più diretto con l’euro digitale. Nella stima che esclude le due osservazioni spagnole, un aumento del tasso overnight superiore di dieci punti base si associa, a parità delle altre condizioni, a una crescita dei depositi reali nell’anno successivo più elevata di circa 0,73 punti logaritmici. Nel campione completo la stima scende a 0,37 punti ed è meno precisa. La sensibilità del coefficiente al campione invita alla cautela nel quantificare il ruolo della remunerazione.
+
+Nella configurazione descritta dalla BCE [-@bcefaqeuro], le disponibilità in euro digitali non maturerebbero interessi. Per una famiglia che dispone di un conto remunerato, gli interessi a cui si rinuncia tenendo 400 euro nel portafoglio aumentano con il tasso offerto dalla banca e con la durata della detenzione. Se invece la famiglia trasferisce il denaro soltanto al momento dell’acquisto, il periodo durante il quale rinuncia agli interessi si riduce. La remunerazione può quindi incidere sulla giacenza scelta anche quando il numero e il valore degli acquisti rimangono invariati.
+
+Le banche avrebbero a loro volta la possibilità di modificare le condizioni offerte ai depositanti. @chiu2023 mostrano che, in presenza di potere di mercato nella raccolta, la concorrenza di una valuta digitale della banca centrale può indurre gli intermediari a offrire condizioni più favorevoli e, in alcune configurazioni, a espandere il credito. Il nostro coefficiente sul tasso è compatibile con una maggiore convenienza dei depositi remunerati. Resta aperta anche la relazione inversa, poiché le banche potrebbero aumentare i tassi proprio quando incontrano difficoltà nel trattenere la raccolta.
+
+Anche in presenza di un deflusso persistente, le conseguenze per i prestiti dipenderebbero dal costo e dalla disponibilità di fonti di finanziamento alternative. @brunnermeier2019 individuano condizioni nelle quali il rifinanziamento della banca centrale può compensare la sostituzione di moneta bancaria con moneta pubblica. Il PVAR non comprende i prestiti né le altre fonti di provvista delle banche. Il suo contributo riguarda quindi la prima fase del processo, ossia le condizioni associate alla dinamica dei saldi delle famiglie.
+
+### Le differenze tra Paesi e la valutazione dei deflussi {#cap4-deflussi}
+
+Un ulteriore risultato della ricerca riguarda la diversa distribuzione dei pagamenti e dei depositi tra le dodici economie. Nel Capitolo 3 le differenze tra le medie nazionali rappresentano il 33,28% della variabilità complessiva delle operazioni con carta e il 44,12% di quella dei prelievi. Per i depositi reali pro capite la quota raggiunge il 90,10% e scende al 52,51% escludendo il Lussemburgo. La forte incidenza di una sola economia sul confronto dei saldi suggerisce cautela nel valutare l’esposizione dei diversi sistemi bancari sulla base di una media europea.
+
+Si consideri, per esempio, un massimale uguale per tutti i residenti. Per una famiglia con disponibilità sul conto inferiori al limite, il vincolo lascerebbe aperta la possibilità di convertire l’intero saldo. Per una famiglia con disponibilità molto superiori, lo stesso limite consentirebbe di trasferirne solo una parte. Le medie nazionali non indicano quante famiglie si trovino nelle due situazioni. Per valutare l’incidenza di un massimale sulla raccolta servirebbe conoscere la distribuzione individuale dei saldi e la propensione a convertirli, come suggerisce il confronto fra gli scenari di @lambert2024.
+
+Anche la dimensione temporale del modello delimita la portata dei risultati. Gli effetti fissi annuali assorbono la componente delle variazioni comune ai dodici Paesi. Se l’introduzione dell’euro digitale inducesse in tutte le economie un trasferimento simultaneo e di entità simile verso i portafogli, proprio quella componente sarebbe difficile da valutare attraverso i coefficienti qui stimati. Inoltre, i dati annuali possono nascondere trasferimenti consistenti rientrati sui conti nel giro di pochi giorni. Resta quindi aperta la questione dei deflussi rapidi in periodi di tensione finanziaria, discussa da @bindseil2020.
+
+Per distinguere un uso quotidiano dell’euro digitale da una riallocazione duratura della liquidità, sarebbe utile osservare insieme il valore dei pagamenti, la giacenza media nei portafogli e il saldo netto dei trasferimenti dai conti bancari, misurato come differenza tra conversioni in euro digitali e rientri sui conti. Un aumento degli acquisti accompagnato da giacenze contenute e da rapidi rientri sarebbe coerente con un uso prevalentemente transattivo. Giacenze crescenti finanziate da trasferimenti netti persistenti dai conti segnalerebbero invece una sostituzione più duratura della raccolta bancaria.
+
+L’esperienza delle dodici economie permette così di precisare la domanda da porre all’introduzione dell’euro digitale. Nel periodo esaminato la frequenza delle operazioni è cambiata profondamente, ma conoscere tale evoluzione ha aggiunto poco alla previsione della crescita dei depositi una volta considerate le condizioni macroeconomiche. Per valutare il rischio di disintermediazione, l’informazione decisiva sarà quanta liquidità le famiglie sceglieranno di trasferire dai conti e di mantenere in euro digitali tra un pagamento e il successivo.
+
+## Sintesi delle evidenze e risposta finale alla domanda di ricerca {#cap4-sintesi}
+
+La progressiva digitalizzazione dei sistemi di pagamento solleva un interrogativo particolarmente rilevante alla luce del progetto dell’euro digitale. In quale misura il cambiamento delle abitudini di pagamento si accompagna a una trasformazione delle modalità attraverso cui le famiglie detengono la propria liquidità? L’analisi empirica condotta sulle dodici economie dell’area euro ha permesso di approfondire questa relazione attraverso oltre vent’anni di osservazioni, caratterizzati da profonde trasformazioni tecnologiche, economiche e monetarie.
+
+L’evidenza raccolta mostra come la crescente diffusione dei pagamenti elettronici abbia modificato sensibilmente il comportamento transattivo dei consumatori, senza che a tale evoluzione corrisponda una relazione altrettanto marcata con la dinamica annuale dei depositi bancari. Se sul piano descrittivo emerge una crescita parallela dei pagamenti con carta e delle disponibilità bancarie reali, l’analisi econometrica evidenzia come una parte significativa di questa associazione sia riconducibile agli andamenti temporali comuni alle economie considerate.
+
+Con riferimento alla prima ipotesi di ricerca (H1), relativa all’esistenza di interdipendenze dinamiche tra pagamenti elettronici, prelievi di contante e depositi bancari, i risultati forniscono un sostegno parziale. La crescita dei pagamenti con carta presenta una significativa persistenza temporale, mentre le relazioni tra le differenti variabili risultano maggiormente sensibili alla composizione del campione e alla metodologia di stima adottata. In particolare, le funzioni di risposta all’impulso non evidenziano variazioni dei depositi statisticamente distinguibili da zero in seguito a innovazioni nei pagamenti. Anche la scomposizione della varianza dell’errore di previsione conferma il peso relativamente contenuto delle innovazioni transattive, il cui contributo congiunto a dieci anni risulta pari allo 0,92% nel campione completo e all’1,50% nella specificazione alternativa.
+
+Questi risultati assumono particolare interesse nel dibattito sulle possibili conseguenze dell’introduzione dell’euro digitale. L’esperienza delle economie analizzate suggerisce che una trasformazione anche considerevole delle modalità attraverso cui vengono effettuati i pagamenti possa coesistere con una relazione relativamente debole tra l’evoluzione delle abitudini di pagamento e la dinamica annuale dei depositi bancari. La diffusione di uno strumento digitale, pertanto, costituisce di per sé un indicatore insufficiente per valutare l’entità di un eventuale processo di disintermediazione bancaria.
+
+La seconda ipotesi di ricerca (H2), riguardante il ruolo delle condizioni macroeconomiche nella dinamica delle variabili considerate, riceve un sostegno empirico relativamente maggiore. Un risultato particolarmente interessante riguarda la capacità previsionale del modello. L’introduzione dell’inflazione, della variazione del tasso di interesse sui depositi overnight e della crescita reale del PIL determina una riduzione dell’errore quadratico medio in radice di circa il 15% nella previsione della crescita dei depositi rispetto alla specificazione esclusivamente autoregressiva. L’inclusione delle informazioni relative ai pagamenti con carta e ai prelievi ATM non determina ulteriori miglioramenti. Sebbene la significatività congiunta delle variabili macroeconomiche si attenui in seguito alla correzione per i confronti multipli, tali evidenze suggeriscono che le condizioni economiche e monetarie rappresentino un elemento importante per comprendere le decisioni relative alla detenzione della liquidità.
+
+Il risultato relativo alla remunerazione dei depositi offre un ulteriore elemento di riflessione sulle caratteristiche dell’euro digitale. L’associazione positiva riscontrata tra la variazione del tasso overnight e la crescita dei depositi, particolarmente evidente nella specificazione alternativa, suggerisce che la convenienza economica delle diverse forme di moneta possa contribuire alle scelte di allocazione delle risorse finanziarie. In questa prospettiva, l’assenza di remunerazione dell’euro digitale, i limiti alla sua detenzione e la possibilità di collegare il portafoglio digitale al conto bancario assumono particolare rilevanza nella valutazione delle possibili conseguenze sulla raccolta degli intermediari.
+
+Il contributo della presente ricerca consiste dunque nell’aver fornito un’evidenza empirica della distinzione tra l’evoluzione delle preferenze transattive e le decisioni relative alla detenzione delle disponibilità monetarie. Tale distinzione acquisisce un’importanza ancora maggiore nel caso dell’euro digitale, la cui introduzione offrirebbe alle famiglie la possibilità di detenere direttamente moneta pubblica in forma digitale, introducendo una nuova alternativa alle disponibilità bancarie tradizionali. Questa caratteristica costituisce anche il principale limite del confronto con l’esperienza storica delle carte, poiché introduce una possibilità di riallocazione della liquidità che il modello stimato non può osservare direttamente.
+
+Nel complesso, i risultati ottenuti suggeriscono che il grado di diffusione dell’euro digitale e l’entità dell’eventuale riduzione dei depositi bancari potrebbero seguire dinamiche differenti. Un utilizzo esteso della nuova moneta nelle transazioni quotidiane potrebbe accompagnarsi a consistenze medie relativamente contenute nei portafogli digitali. Allo stesso tempo, una maggiore propensione a detenere stabilmente moneta pubblica digitale potrebbe esercitare pressioni sulla raccolta bancaria anche in presenza di un utilizzo transattivo limitato.
+
+L’analisi condotta permette pertanto di individuare nella distinzione tra utilizzo e detenzione della moneta uno degli elementi centrali per la valutazione delle conseguenze economiche dell’euro digitale. La portata del processo di disintermediazione dipenderà dalla capacità della nuova moneta di modificare le preferenze delle famiglie nella gestione della liquidità, dalla provenienza delle risorse trasferite, dalla durata della loro detenzione e dalle strategie adottate dagli intermediari finanziari per preservare la propria raccolta.
